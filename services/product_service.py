@@ -1,6 +1,6 @@
 """
 Product Service - Orchestrates product business operations
-FIXED VERSION - Handles negative stock properly
+Handles product validation, stock management, and business logic
 """
 
 from Model.product import Product
@@ -11,12 +11,22 @@ class ProductService:
     """Service for product-related business operations"""
 
     def __init__(self, repository: DatabaseRepository):
+        """
+        Initialize ProductService with database repository
+
+        Args:
+            repository: Database repository for data persistence
+        """
         self.repository = repository
 
     def fix_negative_stock_in_database(self):
-        """Fix any negative stock values in database - SAFETY METHOD"""
+        """
+        Fix any negative stock values in database
+
+        Returns:
+            int: Number of products with negative stock that were fixed
+        """
         try:
-            print("\n=== CHECKING FOR NEGATIVE STOCK ===")
             all_products = self.repository.get_all_products()
             fixed_count = 0
 
@@ -25,16 +35,9 @@ class ProductService:
                 stock = product_data[4]
 
                 if stock < 0:
-                    print(f"  Found negative stock: Product {product_id} has {stock} units")
-                    # Reset to 0
+                    # Reset negative stock to 0
                     self.repository.update_product_stock(product_id, abs(stock))
                     fixed_count += 1
-                    print(f"  ✓ Reset to 0")
-
-            if fixed_count > 0:
-                print(f"✓ Fixed {fixed_count} products with negative stock")
-            else:
-                print("✓ No negative stock found")
 
             return fixed_count
 
@@ -43,13 +46,21 @@ class ProductService:
             return 0
 
     def get_product(self, product_id) -> Product:
-        """Get product with business logic"""
+        """
+        Get product by ID with business logic
+
+        Args:
+            product_id: ID of the product to retrieve
+
+        Returns:
+            Product: Product domain object, or None if not found
+        """
         raw_product = self.repository.get_product_by_id(product_id)
         if not raw_product:
             return None
 
-        # FIX: Handle negative stock gracefully
-        stock = max(0, raw_product[4])  # Ensure stock is never negative
+        # Ensure stock is never negative
+        stock = max(0, raw_product[4])
 
         return Product(
             product_id=raw_product[0],
@@ -61,14 +72,19 @@ class ProductService:
         )
 
     def get_all_products(self) -> list[Product]:
-        """Get all products as domain objects - FIXED"""
+        """
+        Get all products as domain objects
+
+        Returns:
+            list[Product]: List of all product domain objects
+        """
         raw_products = self.repository.get_all_products()
         products = []
 
         for raw in raw_products:
             try:
-                # FIX: Handle negative stock gracefully
-                stock = max(0, raw[4])  # Ensure stock is never negative
+                # Ensure stock is never negative
+                stock = max(0, raw[4])
 
                 product = Product(
                     product_id=raw[0],
@@ -80,14 +96,29 @@ class ProductService:
                 )
                 products.append(product)
             except ValueError as e:
-                # Skip products with invalid data but log the error
+                # Skip products with invalid data
                 print(f"Warning: Skipping product {raw[0]}: {e}")
                 continue
 
         return products
 
     def create_product(self, name, category, price, stock, expiry=None):
-        """Create new product with validation"""
+        """
+        Create new product with validation
+
+        Args:
+            name: Product name
+            category: Product category
+            price: Product price (must be positive)
+            stock: Initial stock quantity (cannot be negative)
+            expiry: Expiry date (optional)
+
+        Returns:
+            Product: Created product domain object
+
+        Raises:
+            ValueError: If validation fails
+        """
         if price <= 0:
             raise ValueError("Price must be positive")
         if stock < 0:
@@ -112,8 +143,24 @@ class ProductService:
         )
 
     def update_product(self, product_id, name, category, price, stock, expiry=None):
-        """Update existing product"""
-        # Validate
+        """
+        Update existing product
+
+        Args:
+            product_id: ID of product to update
+            name: New product name
+            category: New product category
+            price: New price (must be positive)
+            stock: New stock quantity (cannot be negative)
+            expiry: New expiry date (optional)
+
+        Returns:
+            Product: Updated product domain object, or None if update failed
+
+        Raises:
+            ValueError: If validation fails
+        """
+        # Validate inputs
         if price <= 0:
             raise ValueError("Price must be positive")
         if stock < 0:
@@ -141,58 +188,77 @@ class ProductService:
         return None
 
     def update_product_stock(self, product_id, quantity_change):
-        """Update product stock - FIXED to handle checkout properly"""
-        try:
-            print(f"\n=== UPDATING STOCK ===")
-            print(f"Product ID: {product_id}")
-            print(f"Quantity change: {quantity_change}")
+        """
+        Update product stock quantity
 
+        Args:
+            product_id: ID of product to update
+            quantity_change: Quantity to add (positive) or subtract (negative)
+
+        Returns:
+            Product: Updated product domain object
+
+        Raises:
+            ValueError: If product not found or insufficient stock
+        """
+        try:
             # Get current product
             product = self.get_product(product_id)
             if not product:
-                print(f"✗ Product {product_id} not found!")
                 raise ValueError(f"Product {product_id} not found")
-
-            print(f"Current stock: {product.stock}")
 
             # Calculate new stock
             new_stock = product.stock + quantity_change
-            print(f"New stock will be: {new_stock}")
 
-            # Validate - FIXED: Allow going to 0, just not negative
+            # Validate - allow going to 0, but not negative
             if new_stock < 0:
-                print(f"✗ Would result in negative stock!")
-                raise ValueError(f"Insufficient stock for {product.name}. Available: {product.stock}, Requested: {abs(quantity_change)}")
+                raise ValueError(
+                    f"Insufficient stock for {product.name}. "
+                    f"Available: {product.stock}, Requested: {abs(quantity_change)}"
+                )
 
             # Update in database
-            print(f"Calling repository.update_product_stock({product_id}, {quantity_change})")
             success = self.repository.update_product_stock(product_id, quantity_change)
 
             if success:
                 # Update local product object
                 product.stock = new_stock
-                print(f"✓ Stock updated successfully: {product.name} now has {product.stock} units")
                 return product
             else:
-                print(f"✗ Repository update failed")
                 return None
 
         except Exception as e:
-            print(f"✗ Error in update_product_stock: {e}")
+            print(f"Error updating product stock: {e}")
             raise
 
     def delete_product(self, product_id):
-        """Delete product"""
+        """
+        Delete product from inventory
+
+        Args:
+            product_id: ID of product to delete
+
+        Returns:
+            bool: True if deletion successful, False otherwise
+        """
         return self.repository.delete_product(product_id)
 
     def search_products(self, search_term):
-        """Search products"""
+        """
+        Search products by name or category
+
+        Args:
+            search_term: Term to search for in product names or categories
+
+        Returns:
+            list[Product]: List of matching product domain objects
+        """
         raw_products = self.repository.search_products(search_term)
         products = []
 
         for raw in raw_products:
             try:
-                # FIX: Handle negative stock gracefully
+                # Ensure stock is never negative
                 stock = max(0, raw[4])
 
                 product = Product(

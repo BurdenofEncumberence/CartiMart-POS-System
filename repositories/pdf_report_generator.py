@@ -1,4 +1,10 @@
+"""
+PDF Report Generator Module for POS System
+Generates comprehensive sales, inventory, and performance reports in PDF format
+"""
+
 import warnings
+
 warnings.filterwarnings("ignore", category=UserWarning)
 from datetime import datetime, timedelta, date
 
@@ -6,25 +12,26 @@ from fpdf import FPDF
 import matplotlib.pyplot as plt
 import matplotlib
 
-matplotlib.use('Agg')  # For headless operation
+# Configure matplotlib for headless operation (no GUI)
+matplotlib.use('Agg')
 import io
 import os
 import tempfile
 
 
 class PDFReportGenerator(FPDF):
-    """Enhanced PDF report generator"""
-
+    """Enhanced PDF report generator with professional formatting"""
 
     def __init__(self):
+        """Initialize PDF report generator with A4 dimensions"""
         super().__init__()
-        self.WIDTH = 210
-        self.HEIGHT = 297
+        self.WIDTH = 210  # A4 width in mm
+        self.HEIGHT = 297  # A4 height in mm
         self.set_auto_page_break(auto=True, margin=12)
         self.alias_nb_pages()
 
     def header(self):
-        """Page header with better visibility"""
+        """Add page header with company branding"""
         self.set_font('Arial', 'B', 16)
         self.set_text_color(0, 0, 0)  # Black text
         self.cell(0, 10, 'CartiMart POS System', 0, 1, 'C')
@@ -35,14 +42,14 @@ class PDFReportGenerator(FPDF):
         self.ln(5)
 
     def footer(self):
-        """Page footer"""
+        """Add page footer with page numbers"""
         self.set_y(-15)
         self.set_font('Arial', 'I', 9)
         self.set_text_color(64, 64, 64)
         self.cell(0, 10, f'Page {self.page_no()}/{{nb}}', 0, 0, 'C')
 
     def chapter_title(self, title):
-        """Section title with better visibility"""
+        """Add section title with background color for visibility"""
         self.set_font('Arial', 'B', 13)
         self.set_fill_color(240, 245, 255)  # Very light blue
         self.set_text_color(0, 0, 0)  # Black text
@@ -50,29 +57,29 @@ class PDFReportGenerator(FPDF):
         self.ln(4)
 
     def chapter_subtitle(self, subtitle):
-        """Subsection title"""
+        """Add subsection title"""
         self.set_font('Arial', 'B', 11)
         self.set_text_color(0, 0, 0)  # Black text
         self.cell(0, 8, subtitle, 0, 1, 'L')
         self.ln(2)
 
     def create_data_table(self, headers, data, col_widths):
-        """Create data table with FIXED colors for better visibility"""
-        # Header row - FIXED: Use lighter blue with black text
+        """Create formatted data table with alternating row colors"""
+        # Header row with light blue background
         self.set_font('Arial', 'B', 10)
-        self.set_fill_color(220, 235, 255)  # Light blue instead of dark blue
+        self.set_fill_color(220, 235, 255)  # Light blue
         self.set_text_color(0, 0, 0)  # Black text
 
         for i, header in enumerate(headers):
             self.cell(col_widths[i], 9, header, 1, 0, 'C', True)
         self.ln()
 
-        # Data rows - FIXED: Better alternating colors
+        # Data rows with alternating colors for better readability
         self.set_font('Arial', '', 10)
         self.set_text_color(0, 0, 0)
 
         for row_idx, row in enumerate(data):
-            # Alternate row colors for better readability
+            # Alternate row colors
             if row_idx % 2 == 0:
                 self.set_fill_color(255, 255, 255)  # White
             else:
@@ -83,7 +90,7 @@ class PDFReportGenerator(FPDF):
             self.ln()
 
     def add_stat_box_row(self, stats):
-        """Create statistics boxes with FIXED text visibility"""
+        """Create a row of statistics boxes with colored backgrounds"""
         start_x = 10
         start_y = self.get_y()
         box_width = 60
@@ -93,26 +100,25 @@ class PDFReportGenerator(FPDF):
         for i, (title, value, subtitle, color) in enumerate(stats):
             x_pos = start_x + i * (box_width + box_spacing)
 
-            # Draw colored background
+            # Draw colored background box
             self.set_fill_color(*color)
             self.rect(x_pos, start_y, box_width, box_height, 'F')
 
-            # FIXED: Always use dark text for better visibility
-            # Instead of calculating brightness, just use black text on all boxes
+            # Always use dark text for better visibility
             text_color = (0, 0, 0)  # Always black
 
-            # Title
+            # Title text
             self.set_xy(x_pos, start_y + 2)
             self.set_text_color(*text_color)
             self.set_font('Arial', 'B', 9)
             self.cell(box_width, 5, title, 0, 1, 'C')
 
-            # Main Value
+            # Main value text
             self.set_xy(x_pos, start_y + 8)
             self.set_font('Arial', 'B', 13)
             self.cell(box_width, 7, str(value), 0, 1, 'C')
 
-            # Subtitle
+            # Subtitle text
             if subtitle:
                 self.set_xy(x_pos, start_y + 17)
                 self.set_font('Arial', 'I', 7)
@@ -124,7 +130,7 @@ class PDFReportGenerator(FPDF):
         self.set_text_color(0, 0, 0)  # Reset to black
 
     def add_chart(self, title, data_dict, chart_type='bar'):
-        """Create chart with FIXED colors for better visibility"""
+        """Embed matplotlib charts into PDF with professional styling"""
         try:
             if not data_dict or len(data_dict) == 0:
                 self.set_font('Arial', 'I', 10)
@@ -132,7 +138,7 @@ class PDFReportGenerator(FPDF):
                 return
 
             fig, ax = plt.subplots(figsize=(7.5, 4.5))
-            # Set white background
+            # Set white background for chart
             fig.patch.set_facecolor('white')
             ax.set_facecolor('white')
 
@@ -140,7 +146,7 @@ class PDFReportGenerator(FPDF):
             values = list(data_dict.values())
 
             if chart_type == 'bar':
-                # FIXED: Use more visible, distinct colors
+                # Use distinct, visible colors for bar chart
                 colors = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
                           '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16']
                 bars = ax.bar(keys, values, color=colors[:len(keys)],
@@ -149,7 +155,7 @@ class PDFReportGenerator(FPDF):
                 ax.set_ylabel('Amount (PHP)', fontweight='bold', fontsize=11, color='black')
                 ax.set_xlabel('Items', fontweight='bold', fontsize=11, color='black')
 
-                # Add value labels on bars - FIXED: Black text
+                # Add value labels on bars
                 if values and max(values) > 0:
                     max_value = max(values)
                     for bar in bars:
@@ -161,7 +167,7 @@ class PDFReportGenerator(FPDF):
                                     ha='center', va='bottom',
                                     fontsize=9, color='black', fontweight='bold')
 
-                # Rotate labels if needed
+                # Rotate labels if they are long
                 if keys and max(len(str(k)) for k in keys) > 10:
                     plt.xticks(rotation=45, ha='right', fontsize=9, color='black')
                 else:
@@ -170,12 +176,13 @@ class PDFReportGenerator(FPDF):
                 plt.yticks(fontsize=9, color='black')
 
             elif chart_type == 'pie':
+                # Filter out zero values for pie chart
                 non_zero_data = {k: v for k, v in data_dict.items() if v > 0}
                 if non_zero_data:
                     keys = list(non_zero_data.keys())
                     values = list(non_zero_data.values())
 
-                    # FIXED: Use more distinct, visible colors
+                    # Use distinct colors for pie chart
                     colors = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
                               '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16']
 
@@ -186,33 +193,34 @@ class PDFReportGenerator(FPDF):
                         wedgeprops={'edgecolor': 'white', 'linewidth': 2}
                     )
 
-                    # FIXED: Ensure percentage text is black and bold
+                    # Ensure percentage text is black and bold
                     for autotext in autotexts:
                         autotext.set_color('black')
                         autotext.set_fontweight('bold')
                         autotext.set_fontsize(10)
 
-                    # FIXED: Ensure labels are black
+                    # Ensure labels are black
                     for text in texts:
                         text.set_color('black')
                         text.set_fontweight('bold')
 
-            # Title - FIXED: Black text
+            # Chart title
             ax.set_title(title, fontsize=13, pad=12, color='black', fontweight='bold')
 
-            # Grid - FIXED: Light gray, more visible
+            # Add grid lines
             ax.grid(True, alpha=0.3, linestyle='-', color='gray')
 
-            # Spines - FIXED: Darker border
+            # Style chart borders
             for spine in ax.spines.values():
                 spine.set_edgecolor('#666666')
                 spine.set_linewidth(1.5)
 
             plt.tight_layout()
 
+            # Save chart to temporary file
             with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp:
                 temp_file = tmp.name
-                plt.savefig(temp_file, format='PNG', dpi=150,  # Higher DPI for clarity
+                plt.savefig(temp_file, format='PNG', dpi=150,
                             bbox_inches='tight',
                             facecolor='white', edgecolor='none')
                 plt.close(fig)
@@ -225,11 +233,9 @@ class PDFReportGenerator(FPDF):
 
         except Exception as e:
             print(f"Error creating chart: {e}")
-            import traceback
-            traceback.print_exc()
 
     def add_recommendations(self, recommendations):
-        """Add recommendations section"""
+        """Add recommendations section with numbered list"""
         self.chapter_title("Recommendations & Action Items")
         self.set_font('Arial', '', 10)
         self.set_text_color(0, 0, 0)
@@ -240,26 +246,28 @@ class PDFReportGenerator(FPDF):
             self.ln(2)
 
     def add_disclaimer(self):
-        """Add report disclaimer"""
+        """Add report disclaimer with generation timestamp"""
         self.ln(8)
         self.set_font('Arial', 'I', 8)
         self.set_text_color(64, 64, 64)
         disclaimer = (
-            "This report is generated automatically by CartiMart POS System. "
-            "Report generated on: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                "This report is generated automatically by CartiMart POS System. "
+                "Report generated on: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         )
         self.multi_cell(0, 5, disclaimer)
 
+
 class ReportGenerator:
+    """Main report generator class containing all report types"""
+
     @staticmethod
     def generate_daily_report(database_repository, date_str):
-        """Generate COMPLETE daily report - FIXED date handling"""
+        """Generate comprehensive daily sales report"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
-        # Convert date string to datetime object
+        # Parse date string to datetime object
         try:
-            # Handle different date string formats
             if isinstance(date_str, str):
                 if 'T' in date_str:  # ISO format with time
                     date_obj = datetime.fromisoformat(date_str.replace('Z', '+00:00')).date()
@@ -267,13 +275,11 @@ class ReportGenerator:
                     date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
             elif isinstance(date_str, datetime):
                 date_obj = date_str.date()
-            elif isinstance(date_str, date):  # Assuming 'date' type is imported
+            elif isinstance(date_str, date):
                 date_obj = date_str
             else:
-                # Default to today if parsing fails
                 date_obj = datetime.now().date()
         except Exception as e:
-            print(f"Error parsing date {date_str}: {e}")
             date_obj = datetime.now().date()
 
         pdf.set_font('Arial', 'B', 20)
@@ -284,17 +290,17 @@ class ReportGenerator:
         pdf.cell(0, 8, date_obj.strftime("%B %d, %Y"), 0, 1, 'C')
         pdf.ln(8)
 
-        # Get all data - pass date object instead of string
+        # Get sales data for the specified date
         sales_data = database_repository.get_sales_by_date_range(date_obj, date_obj)
         top_products = database_repository.get_raw_top_selling_products(10, date_obj, date_obj)
         category_sales = database_repository.get_raw_sales_by_category(date_obj, date_obj)
 
-        # Calculate statistics
+        # Calculate daily statistics
         total_sales = sum(float(sale[2]) for sale in sales_data) if sales_data else 0.0
         total_transactions = len(sales_data) if sales_data else 0
         avg_transaction = total_sales / total_transactions if total_transactions > 0 else 0
 
-        # Executive Summary
+        # Executive Summary section
         pdf.chapter_title("Executive Summary")
         stats = [
             ("Total Sales", f"PHP {total_sales:,.2f}", "Today's Revenue", (13, 110, 253)),
@@ -304,7 +310,7 @@ class ReportGenerator:
         pdf.add_stat_box_row(stats)
         pdf.ln(12)
 
-        # Transaction Details
+        # Transaction Details section
         if sales_data:
             pdf.chapter_subtitle("Transaction Details")
             headers = ["Time", "TXN ID", "Amount", "Items"]
@@ -332,7 +338,7 @@ class ReportGenerator:
 
             pdf.create_data_table(headers, table_data, col_widths)
 
-        # Top Products
+        # Top Products section
         if top_products:
             pdf.add_page()
             pdf.chapter_title("Top Selling Products")
@@ -365,7 +371,7 @@ class ReportGenerator:
 
             pdf.create_data_table(headers, table_data, col_widths)
 
-        # Category Performance
+        # Category Performance section
         if category_sales:
             pdf.add_page()
             pdf.chapter_title("Category Performance")
@@ -396,7 +402,7 @@ class ReportGenerator:
 
                 pdf.create_data_table(headers, table_data, col_widths)
 
-        # Recommendations
+        # Recommendations section
         pdf.add_page()
         recommendations = [
             "Focus on promoting top-performing products.",
@@ -412,27 +418,25 @@ class ReportGenerator:
 
     @staticmethod
     def generate_monthly_report(model, year_month_str):
-        """Generate COMPLETE monthly report - FIXED date handling"""
+        """Generate comprehensive monthly sales report"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
-        # Parse year and month from string (format: "YYYY-MM" or "2024-01")
+        # Parse year and month from string
         try:
             if isinstance(year_month_str, str):
                 year_str, month_str = year_month_str.split('-')
                 year = int(year_str)
                 month = int(month_str)
             else:
-                # If it's already a tuple/list or other format
                 year = int(year_month_str[0]) if hasattr(year_month_str, '__getitem__') else datetime.now().year
                 month = int(year_month_str[1]) if hasattr(year_month_str, '__getitem__') and len(
                     year_month_str) > 1 else datetime.now().month
         except Exception as e:
-            print(f"Error parsing month selection {year_month_str}: {e}")
             year = datetime.now().year
             month = datetime.now().month
 
-        # Calculate date range - FIXED: Proper end date calculation
+        # Calculate date range for the month
         start_date = datetime(year, month, 1).date()
 
         if month == 12:
@@ -448,7 +452,7 @@ class ReportGenerator:
         pdf.cell(0, 8, start_date.strftime("%B %Y"), 0, 1, 'C')
         pdf.ln(8)
 
-        # Get all data
+        # Get sales data for the month
         sales_data = model.get_sales_by_date_range(start_date, end_date)
         top_products = model.get_raw_top_selling_products(10, start_date, end_date)
         category_sales = model.get_raw_sales_by_category(start_date, end_date)
@@ -459,12 +463,12 @@ class ReportGenerator:
             pdf.add_disclaimer()
             return pdf
 
-        # Calculate statistics
+        # Calculate monthly statistics
         total_sales = sum(float(sale[2]) for sale in sales_data)
         total_transactions = len(sales_data)
         avg_transaction = total_sales / total_transactions if total_transactions > 0 else 0
 
-        # Executive Summary
+        # Executive Summary section
         pdf.chapter_title(f"Monthly Summary: {start_date.strftime('%B %Y')}")
         stats = [
             ("Total Revenue", f"PHP {total_sales:,.0f}", "This Month", (13, 110, 253)),
@@ -474,7 +478,7 @@ class ReportGenerator:
         pdf.add_stat_box_row(stats)
         pdf.ln(12)
 
-        # Daily trend
+        # Daily trend chart
         pdf.chapter_subtitle("Daily Sales Trend")
         daily_sales = {}
         for sale in sales_data:
@@ -491,12 +495,10 @@ class ReportGenerator:
             daily_sales[date_str] += float(sale[2])
 
         if len(daily_sales) > 0:
-            # Sort by date and get all days in the month
+            # Sort by date and format for display
             sorted_days = sorted(daily_sales.items())
-            # Format dates for display
             chart_data = {}
             for day_str, amount in sorted_days:
-                # Convert "2024-01-15" to "Jan 15"
                 day_date = datetime.strptime(day_str, '%Y-%m-%d')
                 display_date = day_date.strftime('%b %d')
                 chart_data[display_date] = amount
@@ -504,7 +506,7 @@ class ReportGenerator:
             if chart_data:
                 pdf.add_chart("Daily Revenue Trend", chart_data, 'bar')
 
-        # Top Products
+        # Top Products section
         if top_products:
             pdf.add_page()
             pdf.chapter_title("Top Selling Products")
@@ -536,7 +538,7 @@ class ReportGenerator:
 
             pdf.create_data_table(headers, table_data, col_widths)
 
-        # Category Performance
+        # Category Performance section
         if category_sales:
             pdf.add_page()
             pdf.chapter_title("Category Performance")
@@ -567,7 +569,7 @@ class ReportGenerator:
 
                 pdf.create_data_table(headers, table_data, col_widths)
 
-        # Recommendations
+        # Recommendations section
         pdf.add_page()
         recommendations = [
             f"Total monthly revenue: PHP {total_sales:,.2f}",
@@ -583,7 +585,7 @@ class ReportGenerator:
 
     @staticmethod
     def generate_yearly_report(model, year):
-        """Generate COMPLETE yearly report"""
+        """Generate comprehensive yearly sales report"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
@@ -608,12 +610,12 @@ class ReportGenerator:
             pdf.add_disclaimer()
             return pdf
 
-        # Calculate statistics
+        # Calculate yearly statistics
         total_sales = sum(float(sale[2]) for sale in sales_data)
         total_transactions = len(sales_data)
         avg_transaction = total_sales / total_transactions if total_transactions > 0 else 0
 
-        # Executive Summary
+        # Executive Summary section
         pdf.chapter_title(f"Year {year} - Executive Summary")
         stats = [
             ("Annual Revenue", f"PHP {total_sales:,.0f}", "Total Sales", (13, 110, 253)),
@@ -623,7 +625,7 @@ class ReportGenerator:
         pdf.add_stat_box_row(stats)
         pdf.ln(12)
 
-        # Monthly breakdown
+        # Monthly breakdown section
         pdf.chapter_subtitle("Monthly Performance")
 
         monthly_data = {}
@@ -668,7 +670,7 @@ class ReportGenerator:
 
         pdf.create_data_table(headers, table_data, col_widths)
 
-        # Top Products
+        # Top Products section
         if top_products:
             pdf.add_page()
             pdf.chapter_title("Top Selling Products")
@@ -700,7 +702,7 @@ class ReportGenerator:
 
             pdf.create_data_table(headers, table_data, col_widths)
 
-        # Category Performance
+        # Category Performance section
         if category_sales:
             pdf.add_page()
             pdf.chapter_title("Category Performance")
@@ -731,7 +733,7 @@ class ReportGenerator:
 
                 pdf.create_data_table(headers, table_data, col_widths)
 
-        # Recommendations
+        # Recommendations section
         pdf.add_page()
         recommendations = [
             f"Annual revenue achieved: PHP {total_sales:,.2f}",
@@ -751,7 +753,7 @@ class ReportGenerator:
         Generate yearly report with custom date range
 
         Args:
-            model: Database repository
+            model: Database repository instance
             year: Year for the report
             start_date: Start date (date object)
             end_date: End date (date object)
@@ -782,12 +784,12 @@ class ReportGenerator:
             pdf.add_disclaimer()
             return pdf
 
-        # Calculate statistics
+        # Calculate period statistics
         total_sales = sum(float(sale[2]) for sale in sales_data)
         total_transactions = len(sales_data)
         avg_transaction = total_sales / total_transactions if total_transactions > 0 else 0
 
-        # Executive Summary
+        # Executive Summary section
         pdf.chapter_title(f"Period Summary: {start_str} - {end_str} {year}")
         stats = [
             ("Total Revenue", f"PHP {total_sales:,.0f}", "Period Total", (13, 110, 253)),
@@ -842,7 +844,7 @@ class ReportGenerator:
 
         pdf.create_data_table(headers, table_data, col_widths)
 
-        # Top Products
+        # Top Products section
         if top_products:
             pdf.add_page()
             pdf.chapter_title("Top Selling Products")
@@ -874,7 +876,7 @@ class ReportGenerator:
 
             pdf.create_data_table(headers, table_data, col_widths)
 
-        # Category Performance
+        # Category Performance section
         if category_sales:
             pdf.add_page()
             pdf.chapter_title("Category Performance")
@@ -905,7 +907,7 @@ class ReportGenerator:
 
                 pdf.create_data_table(headers, table_data, col_widths)
 
-        # Recommendations
+        # Recommendations section
         pdf.add_page()
         recommendations = [
             f"Period revenue achieved: PHP {total_sales:,.2f}",
@@ -921,7 +923,7 @@ class ReportGenerator:
 
     @staticmethod
     def generate_inventory_report(model):
-        """Generate inventory report"""
+        """Generate inventory status report"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
@@ -964,7 +966,7 @@ class ReportGenerator:
 
     @staticmethod
     def generate_product_performance_report(model, days=30):
-        """Generate product performance report"""
+        """Generate product performance report for specified period"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
@@ -1014,7 +1016,7 @@ class ReportGenerator:
 
     @staticmethod
     def generate_user_activity_report(model, days=7):
-        """Generate user activity report"""
+        """Generate user activity report for specified period"""
         pdf = PDFReportGenerator()
         pdf.add_page()
 
@@ -1033,7 +1035,7 @@ class ReportGenerator:
             if sales_data:
                 pdf.chapter_title("Recent Transactions by User")
 
-                # Group by user
+                # Group sales by user
                 user_activity = {}
                 for sale in sales_data:
                     if len(sale) >= 7:
@@ -1073,7 +1075,8 @@ class ReportGenerator:
         pdf.add_disclaimer()
         return pdf
 
-# Wrapper functions - UPDATED to handle string inputs
+
+# Wrapper functions for backward compatibility
 def generate_daily_report_pdf(model, date_str):
     """Generate daily report from date string (YYYY-MM-DD)"""
     return ReportGenerator.generate_daily_report(model, date_str)
@@ -1090,17 +1093,17 @@ def generate_yearly_report_pdf(model, year):
 
 
 def generate_inventory_report_pdf(model):
-    """Wrapper for inventory report"""
+    """Generate inventory report"""
     return ReportGenerator.generate_inventory_report(model)
 
 
 def generate_product_performance_report_pdf(model, days=30):
-    """Wrapper for product performance report"""
+    """Generate product performance report"""
     return ReportGenerator.generate_product_performance_report(model, days)
 
 
 def generate_user_activity_report_pdf(model, days=7):
-    """Wrapper for user activity report"""
+    """Generate user activity report"""
     return ReportGenerator.generate_user_activity_report(model, days)
 
 

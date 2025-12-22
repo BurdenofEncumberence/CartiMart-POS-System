@@ -14,43 +14,22 @@ class UserService:
         self.repository = repository
 
     def authenticate_user(self, username: str, password: str):
-        """
-        Authenticate user with username and password
-
-        Args:
-            username: Username
-            password: Password
-
-        Returns:
-            User domain object if authenticated, None otherwise
-        """
+        """Authenticate user with credentials"""
         try:
-            # Get user data from repository
             user_data = self.repository.get_user_by_credentials(username, password)
 
             if not user_data:
                 return None
 
-            # Create User domain object
             user_id, db_username, role = user_data
-            user = User(user_id=user_id, username=db_username, role=role)
-
-            return user
+            return User(user_id=user_id, username=db_username, role=role)
 
         except Exception as e:
             print(f"Error authenticating user: {e}")
             return None
 
     def get_user_by_id(self, user_id: int):
-        """
-        Get user by ID
-
-        Args:
-            user_id: User ID
-
-        Returns:
-            User domain object or None
-        """
+        """Get user by ID"""
         try:
             user_data = self.repository.get_user_by_id(user_id)
             if not user_data:
@@ -64,12 +43,7 @@ class UserService:
             return None
 
     def get_all_users(self):
-        """
-        Get all users
-
-        Returns:
-            List of User domain objects
-        """
+        """Get all users from database"""
         try:
             raw_users = self.repository.get_all_users()
             users = []
@@ -91,49 +65,25 @@ class UserService:
             return []
 
     def create_user(self, username: str, password: str, role: str = "Cashier"):
-        """
-        Create new user
-
-        Args:
-            username: Username
-            password: Password
-            role: User role
-
-        Returns:
-            Created User domain object
-
-        Raises:
-            ValueError: If validation fails
-        """
-        # Validate input
+        """Create new user with hashed password"""
         if not username or not password:
             raise ValueError("Username and password are required")
 
         if role not in User.VALID_ROLES:
             raise ValueError(f"Invalid role. Must be one of: {User.VALID_ROLES}")
 
-        # Hash password
+        # Hash password before storage
         hashed_pw = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
 
-        # TODO: In a real implementation, you'd save to repository here
-        # For now, return a mock user
+        # Returns mock user - in production would save to repository
         return User(
-            user_id=999,  # Mock ID
+            user_id=999,  # Mock ID for demonstration
             username=username,
             role=role
         )
 
     def validate_user_permissions(self, user: User, required_permission: str):
-        """
-        Validate user permissions
-
-        Args:
-            user: User domain object
-            required_permission: Permission to check
-
-        Returns:
-            Boolean indicating if user has permission
-        """
+        """Check if user has required permission"""
         if not user:
             return False
 

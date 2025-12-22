@@ -27,11 +27,11 @@ class LoginView(QWidget):
         self.layout.setSpacing(20)
         self.setLayout(self.layout)
 
-        # GUI Elements - Logo only
+        # GUI Elements
         self.logo_label = QLabel()
         self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # Get the absolute path to logoo.png in same directory as script
+        # absolute path to logoo.png
         current_dir = os.path.dirname(os.path.abspath(__file__))
         logo_path = os.path.join(current_dir, "logoo.png")
 
@@ -43,7 +43,7 @@ class LoginView(QWidget):
                                                Qt.AspectRatioMode.KeepAspectRatio,
                                                Qt.TransformationMode.SmoothTransformation)
             self.logo_label.setPixmap(scaled_pixmap)
-        # No else - if logo not found, label stays empty
+
 
         self.layout.addWidget(self.logo_label)
 
@@ -163,7 +163,7 @@ class LoginView(QWidget):
         else:
             self.pass_input.setEchoMode(QLineEdit.EchoMode.Password)
 
-    # GUI Helper Methods with Doppio One font
+    # GUI Helper
     def show_error(self, message):
         """GUI: Display error message"""
         msg = QMessageBox(self)

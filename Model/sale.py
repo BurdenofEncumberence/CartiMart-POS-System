@@ -11,13 +11,7 @@ class SaleItem:
     """Represents an item in a sale with business logic"""
 
     def __init__(self, product: Product, quantity: int):
-        """
-        Initialize sale item
-
-        Args:
-            product: Product being sold
-            quantity: Quantity sold
-        """
+        """Initialize sale item with product and quantity"""
         if quantity <= 0:
             raise ValueError("Quantity must be positive")
 
@@ -27,7 +21,7 @@ class SaleItem:
         self.subtotal = product.price * quantity
 
     def get_item_total(self):
-        """Calculate item total"""
+        """Calculate item total price"""
         return self.unit_price * self.quantity
 
 
@@ -35,47 +29,30 @@ class Sale:
     """Domain model for sales transactions"""
 
     def __init__(self, transaction_id: str, cashier_id: int = None):
-        """
-        Initialize a sale transaction
-
-        Args:
-            transaction_id: Unique transaction identifier
-            cashier_id: ID of cashier processing the sale
-        """
+        """Initialize a sale transaction"""
         self.transaction_id = transaction_id
         self.cashier_id = cashier_id
         self.sale_time = datetime.now()
         self.items: List[SaleItem] = []
         self.subtotal = 0.0
-        self.tax_rate = 0.12  # Business rule: 12% tax
+        self.tax_rate = 0.12  # 12% sales tax
         self.tax_amount = 0.0
         self.total = 0.0
         self.cash_received = 0.0
         self.change = 0.0
 
-    # BUSINESS LOGIC METHODS
     def add_item(self, product: Product, quantity: int):
-        """
-        Add item to sale with business validation
-
-        Args:
-            product: Product to add
-            quantity: Quantity to add
-
-        Raises:
-            ValueError: If product cannot be sold
-        """
-        # Business validation
+        """Add item to sale with stock validation"""
+        # Check if product can be sold
         if not product.can_sell(quantity):
             raise ValueError(
                 f"Cannot sell {quantity} of {product.name}. "
                 f"Only {product.stock} available."
             )
 
-        # Check if item already in sale
+        # Update existing item if already in sale
         for item in self.items:
             if item.product.id == product.id:
-                # Update existing item
                 new_quantity = item.quantity + quantity
                 if not product.can_sell(new_quantity):
                     raise ValueError(
@@ -93,26 +70,12 @@ class Sale:
         self._calculate_totals()
 
     def remove_item(self, product_id: int):
-        """
-        Remove item from sale
-
-        Args:
-            product_id: ID of product to remove
-        """
+        """Remove item from sale by product ID"""
         self.items = [item for item in self.items if item.product.id != product_id]
         self._calculate_totals()
 
     def update_quantity(self, product_id: int, new_quantity: int):
-        """
-        Update item quantity with business validation
-
-        Args:
-            product_id: ID of product to update
-            new_quantity: New quantity
-
-        Raises:
-            ValueError: If product not found or invalid quantity
-        """
+        """Update item quantity with validation"""
         for item in self.items:
             if item.product.id == product_id:
                 if new_quantity <= 0:
@@ -133,24 +96,13 @@ class Sale:
         raise ValueError(f"Product with ID {product_id} not found in sale")
 
     def _calculate_totals(self):
-        """Calculate all totals (business calculations)"""
+        """Calculate subtotal, tax, and total"""
         self.subtotal = sum(item.subtotal for item in self.items)
         self.tax_amount = self.subtotal * self.tax_rate
         self.total = self.subtotal + self.tax_amount
 
     def process_payment(self, cash_received: float):
-        """
-        Process payment with business validation
-
-        Args:
-            cash_received: Amount of cash received
-
-        Returns:
-            Change amount
-
-        Raises:
-            ValueError: If insufficient cash or sale is empty
-        """
+        """Process payment and calculate change"""
         if not self.items:
             raise ValueError("Cannot process payment for empty sale")
 
@@ -165,15 +117,7 @@ class Sale:
         return self.change
 
     def finalize_sale(self):
-        """
-        Finalize sale by reducing stock
-
-        Returns:
-            Dictionary with sale summary
-
-        Raises:
-            ValueError: If payment not processed
-        """
+        """Finalize sale by reducing stock"""
         if self.cash_received < self.total:
             raise ValueError("Payment must be processed before finalizing sale")
 

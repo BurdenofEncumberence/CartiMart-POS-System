@@ -8,18 +8,10 @@ import bcrypt
 class User:
     """Domain model for system users"""
 
-    VALID_ROLES = ['Owner', 'Cashier']
+    VALID_ROLES = ['Owner', 'Cashier']  # Valid system roles
 
     def __init__(self, user_id, username, role, created_at=None):
-        """
-        Initialize a user
-
-        Args:
-            user_id: Unique user identifier
-            username: Login username
-            role: User role (Owner or Cashier)
-            created_at: Account creation timestamp
-        """
+        """Initialize a user with validated role"""
         if role not in self.VALID_ROLES:
             raise ValueError(f"Invalid role. Must be one of: {self.VALID_ROLES}")
 
@@ -29,31 +21,16 @@ class User:
         self.created_at = created_at
         self._password_hash = None
 
-    # BUSINESS LOGIC METHODS
     def set_password(self, password: str):
-        """
-        Set user password with hashing
-
-        Args:
-            password: Plain text password
-        """
+        """Set password with bcrypt hashing"""
         if not password:
             raise ValueError("Password cannot be empty")
 
-        # Hash the password
         salt = bcrypt.gensalt()
         self._password_hash = bcrypt.hashpw(password.encode('utf-8'), salt)
 
     def verify_password(self, password: str) -> bool:
-        """
-        Verify password against stored hash
-
-        Args:
-            password: Password to verify
-
-        Returns:
-            Boolean indicating if password is correct
-        """
+        """Verify password against stored hash"""
         if not self._password_hash:
             return False
 
@@ -63,23 +40,23 @@ class User:
             return False
 
     def can_access_dashboard(self) -> bool:
-        """Check if user can access dashboard (Owner only)"""
+        """Check dashboard access (Owner only)"""
         return self.role == 'Owner'
 
     def can_access_inventory(self) -> bool:
-        """Check if user can access inventory (Owner only)"""
+        """Check inventory access (Owner only)"""
         return self.role == 'Owner'
 
     def can_access_reports(self) -> bool:
-        """Check if user can access reports (Owner only)"""
+        """Check reports access (Owner only)"""
         return self.role == 'Owner'
 
     def can_access_pos(self) -> bool:
-        """Check if user can access POS (both roles)"""
+        """Check POS access (both roles)"""
         return True  # Both Owner and Cashier can access POS
 
     def to_dict(self):
-        """Convert to dictionary (excluding password hash)"""
+        """Convert to dictionary without sensitive data"""
         return {
             'id': self.id,
             'username': self.username,

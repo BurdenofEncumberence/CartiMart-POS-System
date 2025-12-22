@@ -9,48 +9,41 @@ from mysql.connector import errorcode
 import os
 import sys
 
-# PDF Import Section (keep your original imports)
-current_dir = os.path.dirname(os.path.abspath(__file__))
-print(f"\n=== DEBUG: PDF Import Debug ===")
-print(f"Current directory: {current_dir}")
 
+# Import PDF report generator module
+current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.insert(0, current_dir)
 
 try:
     import pdf_report_generator
-
     generate_daily_report_pdf = pdf_report_generator.generate_daily_report_pdf
     generate_monthly_report_pdf = pdf_report_generator.generate_monthly_report_pdf
     generate_yearly_report_pdf = pdf_report_generator.generate_yearly_report_pdf
     PDF_REPORT_AVAILABLE = True
-    print("✓ PDF report generator functions loaded successfully")
 except ImportError as e:
     PDF_REPORT_AVAILABLE = False
-    print(f"✗ Failed to import PDF generator: {e}")
 
-
+    # Define stub functions if PDF generator is not available
     def generate_daily_report_pdf(model, date):
         raise ImportError(f"PDF reports unavailable: {e}")
-
 
     def generate_monthly_report_pdf(model, year, month):
         raise ImportError(f"PDF reports unavailable: {e}")
 
-
     def generate_yearly_report_pdf(model, year):
         raise ImportError(f"PDF reports unavailable: {e}")
-
-
 
 
 class DatabaseRepository:
     """
     Repository for database operations.
     Handles data persistence, not business logic.
+    Follows Single Responsibility Principle - only database operations.
     """
 
     def __init__(self):
+        """Initialize database repository with connection configuration"""
         self.db_config = {
             "host": "localhost",
             "user": "root",
@@ -60,16 +53,17 @@ class DatabaseRepository:
         self.conn = None
         self.cursor = None
 
-        # Initialize database
+        # Initialize database structure
         self.initialize_database()
         self.connect_db()
         self.setup_tables()
 
     # ==================================================
-    # DATABASE INITIALIZATION
+    # DATABASE INITIALIZATION METHODS
     # ==================================================
+
     def initialize_database(self):
-        """Create database and basic structure if needed"""
+        """Create database if it doesn't exist"""
         try:
             temp_config = self.db_config.copy()
             temp_config.pop('database', None)
@@ -78,8 +72,7 @@ class DatabaseRepository:
             cursor = conn.cursor()
 
             cursor.execute(f"CREATE DATABASE IF NOT EXISTS {self.db_config['database']} "
-                           f"CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
-            print(f"✓ Database '{self.db_config['database']}' ready")
+                         f"CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
 
             cursor.close()
             conn.close()
@@ -93,20 +86,19 @@ class DatabaseRepository:
             return False
 
     def connect_db(self):
-        """Connect to database"""
+        """Establish connection to the database"""
         try:
             self.conn = mysql.connector.connect(**self.db_config)
             self.cursor = self.conn.cursor()
-            print("✓ Database connected successfully")
             return True
         except mysql.connector.Error as err:
             print(f"✗ Database connection error: {err}")
             return False
 
     def setup_tables(self):
-        """Create all required tables if they don't exist"""
+        """Create all required tables with proper schema"""
         try:
-            # Create users table
+            # Users table for authentication
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -116,9 +108,8 @@ class DatabaseRepository:
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
-            print("✓ Users table created/verified")
 
-            # Create products table
+            # Products inventory table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS products (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -131,9 +122,8 @@ class DatabaseRepository:
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
-            print("✓ Products table created/verified")
 
-            # Create sales table
+            # Sales header table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS sales (
                     sale_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -147,9 +137,8 @@ class DatabaseRepository:
                     INDEX idx_transaction (transaction_id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
-            print("✓ Sales table created/verified")
 
-            # Create sale_items table
+            # Sales line items table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS sale_items (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -163,9 +152,8 @@ class DatabaseRepository:
                     INDEX idx_product (product_id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
-            print("✓ Sale items table created/verified")
 
-            # Create transactions table
+            # Transactions summary table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS transactions (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -179,16 +167,14 @@ class DatabaseRepository:
                     INDEX idx_date_time (date_time)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """)
-            print("✓ Transactions table created/verified")
 
-            # Add foreign keys
+            # Add referential integrity constraints
             self.add_foreign_keys()
 
-            # Ensure users exist
+            # Create default users if they don't exist
             self.seed_users()
 
             self.conn.commit()
-            print("✓ Database setup completed successfully")
             return True
 
         except Exception as e:
@@ -197,7 +183,7 @@ class DatabaseRepository:
             return False
 
     def add_foreign_keys(self):
-        """Add foreign key constraints"""
+        """Add foreign key constraints for data integrity"""
         try:
             self.cursor.execute("""
                 SELECT CONSTRAINT_NAME 
@@ -213,13 +199,11 @@ class DatabaseRepository:
                     FOREIGN KEY (sale_id) REFERENCES sales(sale_id) 
                     ON DELETE CASCADE
                 """)
-                print("✓ Added foreign key: sale_items.sale_id → sales.sale_id")
-
         except Exception as e:
             print(f"Note: Could not add foreign key (may already exist): {e}")
 
     def seed_users(self):
-        """Ensure default users exist"""
+        """Create default users for the system"""
         users = [
             ("Owner", "Noredefense", "Owner"),
             ("Cashier", "Noredefense1", "Cashier")
@@ -234,15 +218,24 @@ class DatabaseRepository:
                         "INSERT INTO users (username, password, role) VALUES (%s, %s, %s)",
                         (username, hashed_pw.decode('utf-8'), role)
                     )
-                    print(f"✓ User '{username}' created")
             except Exception as e:
                 print(f"Note seeding user {username}: {e}")
 
     # ==================================================
     # USER REPOSITORY METHODS
     # ==================================================
+
     def get_user_by_credentials(self, username, password):
-        """Get user by username and verify password hash"""
+        """
+        Authenticate user by username and password
+
+        Args:
+            username: User's login name
+            password: Plain text password to verify
+
+        Returns:
+            tuple: (user_id, username, role) if authentication successful, None otherwise
+        """
         try:
             self.cursor.execute(
                 "SELECT user_id, username, password, role FROM users WHERE username=%s",
@@ -261,7 +254,7 @@ class DatabaseRepository:
             return None
 
     def get_user_by_id(self, user_id):
-        """Get user by ID"""
+        """Get user details by user ID"""
         try:
             self.cursor.execute(
                 "SELECT user_id, username, role FROM users WHERE user_id = %s",
@@ -273,7 +266,7 @@ class DatabaseRepository:
             return None
 
     def get_all_users(self):
-        """Get all users"""
+        """Retrieve all users from the system"""
         try:
             self.cursor.execute("SELECT user_id, username, role, created_at FROM users")
             return self.cursor.fetchall()
@@ -284,8 +277,9 @@ class DatabaseRepository:
     # ==================================================
     # PRODUCT REPOSITORY METHODS
     # ==================================================
+
     def get_all_products(self):
-        """Get all products"""
+        """Retrieve all products from inventory"""
         try:
             self.cursor.execute("SELECT id, name, category, price, stock, expiry_date FROM products")
             return self.cursor.fetchall()
@@ -294,7 +288,7 @@ class DatabaseRepository:
             return []
 
     def get_product_by_id(self, product_id):
-        """Get product by ID"""
+        """Get product details by product ID"""
         try:
             self.cursor.execute(
                 "SELECT id, name, category, price, stock, expiry_date FROM products WHERE id = %s",
@@ -306,7 +300,7 @@ class DatabaseRepository:
             return None
 
     def get_product_by_name(self, product_name):
-        """Get product by name"""
+        """Get product details by product name"""
         try:
             self.cursor.execute(
                 "SELECT id, name, category, price, stock FROM products WHERE name = %s",
@@ -318,7 +312,19 @@ class DatabaseRepository:
             return None
 
     def save_product(self, name, category, price, stock, expiry=None):
-        """Save new product"""
+        """
+        Save a new product to inventory
+
+        Args:
+            name: Product name
+            category: Product category
+            price: Unit price
+            stock: Initial stock quantity
+            expiry: Expiry date (optional)
+
+        Returns:
+            int: New product ID if successful, None otherwise
+        """
         try:
             self.cursor.execute(
                 """INSERT INTO products (name, category, price, stock, expiry_date) 
@@ -333,7 +339,7 @@ class DatabaseRepository:
             return None
 
     def update_product(self, product_id, name, category, price, stock, expiry=None):
-        """Update existing product"""
+        """Update existing product information"""
         try:
             self.cursor.execute(
                 """UPDATE products 
@@ -349,7 +355,7 @@ class DatabaseRepository:
             return False
 
     def delete_product(self, product_id):
-        """Delete product"""
+        """Remove product from inventory"""
         try:
             self.cursor.execute("DELETE FROM products WHERE id=%s", (product_id,))
             self.conn.commit()
@@ -360,7 +366,16 @@ class DatabaseRepository:
             return False
 
     def update_product_stock(self, product_id, quantity_change):
-        """Update product stock quantity"""
+        """
+        Update product stock quantity
+
+        Args:
+            product_id: Product to update
+            quantity_change: Positive to add stock, negative to reduce
+
+        Returns:
+            bool: True if update successful, False otherwise
+        """
         try:
             self.cursor.execute(
                 "UPDATE products SET stock = stock + %s WHERE id = %s",
@@ -388,7 +403,7 @@ class DatabaseRepository:
             return []
 
     def get_categories(self):
-        """Get all unique categories"""
+        """Get all unique product categories"""
         try:
             self.cursor.execute("SELECT DISTINCT category FROM products WHERE category IS NOT NULL")
             return [row[0] for row in self.cursor.fetchall()]
@@ -399,12 +414,26 @@ class DatabaseRepository:
     # ==================================================
     # SALE REPOSITORY METHODS
     # ==================================================
+
     def save_sale(self, transaction_id, cart_items, total_amount, cash_received, change_amount, user_id=None):
-        """Save sale transaction"""
+        """
+        Save a complete sale transaction
+
+        Args:
+            transaction_id: Unique transaction identifier
+            cart_items: List of items in the sale
+            total_amount: Total sale amount
+            cash_received: Cash received from customer
+            change_amount: Change given to customer
+            user_id: ID of user processing the sale
+
+        Returns:
+            int: Sale ID if successful, None otherwise
+        """
         try:
             self.cursor.execute("START TRANSACTION")
 
-            # Insert into sales
+            # Insert sale header
             self.cursor.execute(
                 """INSERT INTO sales (transaction_id, total_amount, cash_received, change_amount, user_id, sale_time) 
                    VALUES (%s, %s, %s, %s, %s, NOW())""",
@@ -412,7 +441,7 @@ class DatabaseRepository:
             )
             sale_id = self.cursor.lastrowid
 
-            # Insert sale items
+            # Insert sale line items
             for item in cart_items:
                 self.cursor.execute(
                     """INSERT INTO sale_items (sale_id, product_id, product_name, qty, unit_price, subtotal) 
@@ -420,13 +449,13 @@ class DatabaseRepository:
                     (sale_id, item["product_id"], item["name"], item["qty"], item["price"], item["subtotal"])
                 )
 
-                # Update stock
+                # Update inventory stock
                 self.cursor.execute(
                     "UPDATE products SET stock = stock - %s WHERE id = %s",
                     (item["qty"], item["product_id"])
                 )
 
-            # Also insert into transactions table
+            # Insert transaction summary
             items_summary = ", ".join([f"{item['name']} ({item['qty']})" for item in cart_items])
             self.cursor.execute(
                 """INSERT INTO transactions (transaction_id, total_amount, cash_received, change_amount, items, user_id) 
@@ -435,7 +464,6 @@ class DatabaseRepository:
             )
 
             self.conn.commit()
-            print(f"✓ Sale recorded: {transaction_id}")
             return sale_id
         except Exception as e:
             self.conn.rollback()
@@ -443,7 +471,16 @@ class DatabaseRepository:
             return None
 
     def get_sales_by_date_range(self, start_date, end_date):
-        """Get sales within date range"""
+        """
+        Get sales within a date range
+
+        Args:
+            start_date: Start date (inclusive)
+            end_date: End date (inclusive)
+
+        Returns:
+            list: Sales data with items summary
+        """
         try:
             self.cursor.execute("""
                 SELECT 
@@ -473,7 +510,7 @@ class DatabaseRepository:
             return []
 
     def get_sale_items_by_sale_id(self, sale_id):
-        """Get items for a specific sale"""
+        """Get line items for a specific sale"""
         try:
             self.cursor.execute("""
                 SELECT product_name, qty, unit_price, subtotal
@@ -488,6 +525,7 @@ class DatabaseRepository:
     # ==================================================
     # RAW DATA FETCHING METHODS (For Reports)
     # ==================================================
+
     def get_raw_sales_by_date(self, date):
         """Get raw sales data for specific date"""
         try:
@@ -502,7 +540,7 @@ class DatabaseRepository:
             return []
 
     def get_raw_products_by_stock_level(self, max_stock=None, min_stock=None):
-        """Get products by stock level"""
+        """Get products filtered by stock level"""
         try:
             query = "SELECT id, name, category, price, stock, expiry_date FROM products"
             conditions = []
@@ -527,7 +565,7 @@ class DatabaseRepository:
             return []
 
     def get_raw_daily_sales_summary(self, days):
-        """Get raw daily sales summary"""
+        """Get daily sales summary for specified number of days"""
         try:
             self.cursor.execute("""
                 SELECT DATE(sale_time) as sale_date,
@@ -544,7 +582,7 @@ class DatabaseRepository:
             return []
 
     def get_raw_top_selling_products(self, limit=10, start_date=None, end_date=None):
-        """Get raw top selling products data"""
+        """Get top selling products within optional date range"""
         try:
             if start_date and end_date:
                 self.cursor.execute("""
@@ -570,7 +608,7 @@ class DatabaseRepository:
             return []
 
     def get_raw_sales_by_category(self, start_date=None, end_date=None):
-        """Get raw sales data by category"""
+        """Get sales aggregated by product category"""
         try:
             if start_date and end_date:
                 self.cursor.execute("""
@@ -603,7 +641,7 @@ class DatabaseRepository:
             return []
 
     def get_raw_inventory_value(self):
-        """Get raw inventory value data"""
+        """Calculate inventory value by category"""
         try:
             self.cursor.execute("""
                 SELECT category, 
@@ -621,7 +659,7 @@ class DatabaseRepository:
             return []
 
     def get_sales_report(self, mode="Daily"):
-        """Fetch sales data grouped by period"""
+        """Generate sales report grouped by time period"""
         try:
             if mode == "Daily":
                 query = """
@@ -659,25 +697,73 @@ class DatabaseRepository:
     # ==================================================
     # PDF REPORT METHODS (Delegates to PDF service)
     # ==================================================
+
     def generate_daily_report_pdf(self, date):
-        """Generate daily PDF report"""
+        """
+        Generate PDF report for a specific day
+
+        Args:
+            date: Date string in YYYY-MM-DD format
+
+        Returns:
+            str: Path to generated PDF file
+
+        Raises:
+            ImportError: If PDF generator is not available
+        """
         if not PDF_REPORT_AVAILABLE:
             raise ImportError("PDF report generator not available. Install fpdf and matplotlib.")
         return generate_daily_report_pdf(self, date)
 
     def generate_monthly_report_pdf(self, year_month_str):
-        '''Generate monthly PDF report from year-month string (YYYY-MM)'''
+        """
+        Generate PDF report for a specific month
+
+        Args:
+            year_month_str: Year-month string in YYYY-MM format
+
+        Returns:
+            str: Path to generated PDF file
+
+        Raises:
+            ImportError: If PDF generator is not available
+        """
         if not PDF_REPORT_AVAILABLE:
             raise ImportError("PDF report generator not available.")
         return generate_monthly_report_pdf(self, year_month_str)
 
     def generate_yearly_report_pdf(self, year):
-        """Generate yearly PDF report"""
+        """
+        Generate PDF report for a specific year
+
+        Args:
+            year: Year as integer or string
+
+        Returns:
+            str: Path to generated PDF file
+
+        Raises:
+            ImportError: If PDF generator is not available
+        """
         if not PDF_REPORT_AVAILABLE:
-            raise ImportError("PDF report generator not available. Install fpdf and matplotlib.")
+            raise ImportError("PDF report generator not available.")
         return generate_yearly_report_pdf(self, year)
 
     def generate_yearly_report_pdf_with_range(self, year, start_date, end_date):
+        """
+        Generate PDF report for a year with custom date range
+
+        Args:
+            year: Year for report
+            start_date: Start date for range
+            end_date: End date for range
+
+        Returns:
+            str: Path to generated PDF file
+
+        Raises:
+            ImportError: If PDF generator is not available
+        """
         if not PDF_REPORT_AVAILABLE:
             raise ImportError("PDF report generator not available.")
 
@@ -685,11 +771,22 @@ class DatabaseRepository:
         return ReportGenerator.generate_yearly_report_pdf_with_range(
             self, year, start_date, end_date
         )
+
     # ==================================================
     # UTILITY METHODS
     # ==================================================
+
     def execute_query(self, query, params=None):
-        """Execute a raw SQL query"""
+        """
+        Execute a raw SQL query
+
+        Args:
+            query: SQL query string
+            params: Query parameters (optional)
+
+        Returns:
+            Query results for SELECT, row count for other queries
+        """
         try:
             if params:
                 self.cursor.execute(query, params)
@@ -712,7 +809,6 @@ class DatabaseRepository:
                 self.cursor.close()
             if self.conn:
                 self.conn.close()
-            print("✓ Database connection closed")
         except Exception as e:
             print(f"Error closing connection: {e}")
 

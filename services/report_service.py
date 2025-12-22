@@ -1,5 +1,5 @@
 """
-Report Service - Orchestrates reporting and analytics business operations
+Report Service - Handles reporting and analytics operations
 """
 
 from datetime import datetime, timedelta
@@ -10,18 +10,18 @@ from repositories.database_repository import DatabaseRepository
 
 
 class ReportData:
-    """Data transfer object for report data"""
+    """Holds report data for sales transactions"""
 
     def __init__(self, transaction_id, total_amount, sale_time, items_summary):
         self.transaction_id = transaction_id
         self.total_amount = total_amount
-        self.sale_time = sale_time  # This is the attribute name
-        self.time = sale_time  # ADD THIS LINE for backward compatibility
+        self.sale_time = sale_time
+        self.time = sale_time  # For backward compatibility
         self.items_summary = items_summary
 
 
 class StockAlert:
-    """Data transfer object for stock alerts"""
+    """Holds stock alert information"""
 
     def __init__(self, product_id, name, category, price, stock, expiry_date):
         self.product_id = product_id
@@ -33,7 +33,7 @@ class StockAlert:
 
 
 class CategoryValue:
-    """Data transfer object for category values"""
+    """Holds category value information"""
 
     def __init__(self, name, value):
         self.name = name
@@ -47,19 +47,14 @@ class ReportService:
         self.repository = repository
 
     def get_daily_sales(self, date) -> List[ReportData]:
-        """
-        Get daily sales report - WITH DEBUG
-        """
+        """Get daily sales report for a specific date"""
         try:
-            print(f"=== Getting daily sales for {date} ===")
             raw_sales = self.repository.get_sales_by_date_range(date, date)
-            print(f"Raw sales from DB: {len(raw_sales)} records")
-
             sales_data = []
+
             for sale in raw_sales:
                 if len(sale) >= 8:
                     sale_id, transaction_id, total_amount, sale_time, cash_received, change_amount, username, items_summary = sale
-                    print(f"  - {transaction_id}: ${total_amount} at {sale_time}")
                     sales_data.append(ReportData(
                         transaction_id=transaction_id,
                         total_amount=float(total_amount),
@@ -67,14 +62,13 @@ class ReportService:
                         items_summary=items_summary
                     ))
 
-            print(f"Returning {len(sales_data)} sales")
             return sales_data
-
         except Exception as e:
             print(f"Error getting daily sales: {e}")
             return []
+
     def get_weekly_sales(self):
-        """Get weekly sales report"""
+        """Get weekly sales report (last 7 days)"""
         try:
             end_date = datetime.now().date()
             start_date = end_date - timedelta(days=7)
@@ -93,22 +87,12 @@ class ReportService:
                     ))
 
             return sales_data
-
         except Exception as e:
             print(f"Error getting weekly sales: {e}")
             return []
 
     def get_monthly_sales(self, start_date, end_date) -> List[ReportData]:
-        """
-        Get monthly sales report
-
-        Args:
-            start_date: Start date
-            end_date: End date
-
-        Returns:
-            List of ReportData objects
-        """
+        """Get monthly sales report for date range"""
         try:
             raw_sales = self.repository.get_sales_by_date_range(start_date, end_date)
             sales_data = []
@@ -124,21 +108,12 @@ class ReportService:
                     ))
 
             return sales_data
-
         except Exception as e:
             print(f"Error getting monthly sales: {e}")
             return []
 
     def get_stock_alerts(self, max_stock=5) -> List[StockAlert]:
-        """
-        Get low stock alerts
-
-        Args:
-            max_stock: Maximum stock level for alert
-
-        Returns:
-            List of StockAlert objects
-        """
+        """Get low stock alerts for products with stock <= max_stock"""
         try:
             raw_alerts = self.repository.get_raw_products_by_stock_level(max_stock=max_stock)
             alerts = []
@@ -156,18 +131,12 @@ class ReportService:
                     ))
 
             return alerts
-
         except Exception as e:
             print(f"Error getting stock alerts: {e}")
             return []
 
     def get_inventory_value(self) -> List[CategoryValue]:
-        """
-        Get inventory value by category
-
-        Returns:
-            List of CategoryValue objects
-        """
+        """Get inventory value grouped by category"""
         try:
             raw_values = self.repository.get_raw_inventory_value()
             category_values = []
@@ -181,21 +150,12 @@ class ReportService:
                     ))
 
             return category_values
-
         except Exception as e:
             print(f"Error getting inventory value: {e}")
             return []
 
     def get_recent_transactions(self, limit=10) -> List[ReportData]:
-        """
-        Get recent transactions
-
-        Args:
-            limit: Maximum number of transactions
-
-        Returns:
-            List of ReportData objects
-        """
+        """Get most recent transactions for today"""
         try:
             today = datetime.now().date()
             raw_sales = self.repository.get_sales_by_date_range(today, today)
@@ -216,23 +176,12 @@ class ReportService:
                     ))
 
             return transactions
-
         except Exception as e:
             print(f"Error getting recent transactions: {e}")
             return []
 
     def get_top_products(self, limit=5, start_date=None, end_date=None) -> List[Dict]:
-        """
-        Get top selling products
-
-        Args:
-            limit: Maximum number of products
-            start_date: Start date filter
-            end_date: End date filter
-
-        Returns:
-            List of product dictionaries
-        """
+        """Get top selling products by quantity sold"""
         try:
             raw_products = self.repository.get_raw_top_selling_products(
                 limit=limit,
@@ -251,22 +200,12 @@ class ReportService:
                     })
 
             return top_products
-
         except Exception as e:
             print(f"Error getting top products: {e}")
             return []
 
     def get_category_sales(self, start_date=None, end_date=None) -> Dict[str, Dict]:
-        """
-        Get sales by category
-
-        Args:
-            start_date: Start date filter
-            end_date: End date filter
-
-        Returns:
-            Dictionary of category sales data
-        """
+        """Get sales data grouped by category"""
         try:
             raw_category_sales = self.repository.get_raw_sales_by_category(start_date, end_date)
             category_sales = {}
@@ -281,22 +220,12 @@ class ReportService:
                     }
 
             return category_sales
-
         except Exception as e:
             print(f"Error getting category sales: {e}")
             return {}
 
     def generate_sales_analytics(self, start_date, end_date):
-        """
-        Generate comprehensive sales analytics
-
-        Args:
-            start_date: Start date
-            end_date: End date
-
-        Returns:
-            Dictionary with analytics data
-        """
+        """Generate comprehensive sales analytics for date range"""
         try:
             sales_data = self.get_monthly_sales(start_date, end_date)
             top_products = self.get_top_products(limit=5, start_date=start_date, end_date=end_date)
@@ -320,7 +249,6 @@ class ReportService:
                 'category_sales': category_sales,
                 'top_category': top_category
             }
-
         except Exception as e:
             print(f"Error generating sales analytics: {e}")
             return {}
