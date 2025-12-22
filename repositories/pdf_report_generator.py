@@ -15,6 +15,7 @@ import tempfile
 class PDFReportGenerator(FPDF):
     """Enhanced PDF report generator"""
 
+
     def __init__(self):
         super().__init__()
         self.WIDTH = 210
@@ -23,53 +24,66 @@ class PDFReportGenerator(FPDF):
         self.alias_nb_pages()
 
     def header(self):
+        """Page header with better visibility"""
         self.set_font('Arial', 'B', 16)
-        self.set_text_color(0, 51, 102)
+        self.set_text_color(0, 0, 0)  # Black text
         self.cell(0, 10, 'CartiMart POS System', 0, 1, 'C')
 
         self.set_font('Arial', 'I', 11)
-        self.set_text_color(64, 64, 64)
+        self.set_text_color(64, 64, 64)  # Dark gray
         self.cell(0, 6, 'Sales & Inventory Report', 0, 1, 'C')
         self.ln(5)
 
     def footer(self):
+        """Page footer"""
         self.set_y(-15)
         self.set_font('Arial', 'I', 9)
         self.set_text_color(64, 64, 64)
         self.cell(0, 10, f'Page {self.page_no()}/{{nb}}', 0, 0, 'C')
 
     def chapter_title(self, title):
+        """Section title with better visibility"""
         self.set_font('Arial', 'B', 13)
-        self.set_fill_color(240, 240, 255)
-        self.set_text_color(0, 0, 0)
+        self.set_fill_color(240, 245, 255)  # Very light blue
+        self.set_text_color(0, 0, 0)  # Black text
         self.cell(0, 10, title, 0, 1, 'L', True)
         self.ln(4)
 
     def chapter_subtitle(self, subtitle):
+        """Subsection title"""
         self.set_font('Arial', 'B', 11)
-        self.set_text_color(0, 51, 153)
+        self.set_text_color(0, 0, 0)  # Black text
         self.cell(0, 8, subtitle, 0, 1, 'L')
         self.ln(2)
 
     def create_data_table(self, headers, data, col_widths):
+        """Create data table with FIXED colors for better visibility"""
+        # Header row - FIXED: Use lighter blue with black text
         self.set_font('Arial', 'B', 10)
-        self.set_fill_color(13, 110, 253)
-        self.set_text_color(255, 255, 255)
+        self.set_fill_color(220, 235, 255)  # Light blue instead of dark blue
+        self.set_text_color(0, 0, 0)  # Black text
 
         for i, header in enumerate(headers):
             self.cell(col_widths[i], 9, header, 1, 0, 'C', True)
         self.ln()
 
+        # Data rows - FIXED: Better alternating colors
         self.set_font('Arial', '', 10)
         self.set_text_color(0, 0, 0)
-        self.set_fill_color(255, 255, 255)
 
-        for row in data:
+        for row_idx, row in enumerate(data):
+            # Alternate row colors for better readability
+            if row_idx % 2 == 0:
+                self.set_fill_color(255, 255, 255)  # White
+            else:
+                self.set_fill_color(245, 247, 250)  # Very light gray
+
             for i, cell in enumerate(row):
                 self.cell(col_widths[i], 7, str(cell), 1, 0, 'L', fill=True)
             self.ln()
 
     def add_stat_box_row(self, stats):
+        """Create statistics boxes with FIXED text visibility"""
         start_x = 10
         start_y = self.get_y()
         box_width = 60
@@ -78,32 +92,39 @@ class PDFReportGenerator(FPDF):
 
         for i, (title, value, subtitle, color) in enumerate(stats):
             x_pos = start_x + i * (box_width + box_spacing)
+
+            # Draw colored background
             self.set_fill_color(*color)
             self.rect(x_pos, start_y, box_width, box_height, 'F')
 
-            brightness = (color[0] * 299 + color[1] * 587 + color[2] * 114) / 1000
-            text_color = (0, 0, 0) if brightness > 128 else (255, 255, 255)
+            # FIXED: Always use dark text for better visibility
+            # Instead of calculating brightness, just use black text on all boxes
+            text_color = (0, 0, 0)  # Always black
 
+            # Title
             self.set_xy(x_pos, start_y + 2)
             self.set_text_color(*text_color)
             self.set_font('Arial', 'B', 9)
             self.cell(box_width, 5, title, 0, 1, 'C')
 
+            # Main Value
             self.set_xy(x_pos, start_y + 8)
             self.set_font('Arial', 'B', 13)
             self.cell(box_width, 7, str(value), 0, 1, 'C')
 
+            # Subtitle
             if subtitle:
                 self.set_xy(x_pos, start_y + 17)
                 self.set_font('Arial', 'I', 7)
-                sub_color = (64, 64, 64) if brightness > 128 else (220, 220, 220)
-                self.set_text_color(*sub_color)
+                # Use slightly lighter but still readable color for subtitle
+                self.set_text_color(64, 64, 64)
                 self.cell(box_width, 3, subtitle, 0, 1, 'C')
 
         self.set_xy(start_x, start_y + box_height + 8)
-        self.set_text_color(0, 0, 0)
+        self.set_text_color(0, 0, 0)  # Reset to black
 
     def add_chart(self, title, data_dict, chart_type='bar'):
+        """Create chart with FIXED colors for better visibility"""
         try:
             if not data_dict or len(data_dict) == 0:
                 self.set_font('Arial', 'I', 10)
@@ -111,15 +132,24 @@ class PDFReportGenerator(FPDF):
                 return
 
             fig, ax = plt.subplots(figsize=(7.5, 4.5))
+            # Set white background
+            fig.patch.set_facecolor('white')
+            ax.set_facecolor('white')
+
             keys = list(data_dict.keys())
             values = list(data_dict.values())
 
             if chart_type == 'bar':
-                colors = ['#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6']
-                bars = ax.bar(keys, values, color=colors[:len(keys)], edgecolor='black', linewidth=1)
-                ax.set_ylabel('Amount (PHP)', fontweight='bold', fontsize=10)
-                ax.set_xlabel('Items', fontweight='bold', fontsize=10)
+                # FIXED: Use more visible, distinct colors
+                colors = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+                          '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16']
+                bars = ax.bar(keys, values, color=colors[:len(keys)],
+                              edgecolor='black', linewidth=1.5)
 
+                ax.set_ylabel('Amount (PHP)', fontweight='bold', fontsize=11, color='black')
+                ax.set_xlabel('Items', fontweight='bold', fontsize=11, color='black')
+
+                # Add value labels on bars - FIXED: Black text
                 if values and max(values) > 0:
                     max_value = max(values)
                     for bar in bars:
@@ -131,34 +161,59 @@ class PDFReportGenerator(FPDF):
                                     ha='center', va='bottom',
                                     fontsize=9, color='black', fontweight='bold')
 
+                # Rotate labels if needed
                 if keys and max(len(str(k)) for k in keys) > 10:
-                    plt.xticks(rotation=45, ha='right', fontsize=9)
+                    plt.xticks(rotation=45, ha='right', fontsize=9, color='black')
+                else:
+                    plt.xticks(fontsize=9, color='black')
+
+                plt.yticks(fontsize=9, color='black')
 
             elif chart_type == 'pie':
                 non_zero_data = {k: v for k, v in data_dict.items() if v > 0}
                 if non_zero_data:
                     keys = list(non_zero_data.keys())
                     values = list(non_zero_data.values())
-                    colors = plt.cm.Set3.colors[:len(keys)]
-                    wedges, texts, autotexts = ax.pie(values, labels=keys, autopct='%1.1f%%',
-                                                      startangle=90, colors=colors,
-                                                      textprops={'fontsize': 9})
+
+                    # FIXED: Use more distinct, visible colors
+                    colors = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+                              '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16']
+
+                    wedges, texts, autotexts = ax.pie(
+                        values, labels=keys, autopct='%1.1f%%',
+                        startangle=90, colors=colors[:len(keys)],
+                        textprops={'fontsize': 10, 'color': 'black', 'weight': 'bold'},
+                        wedgeprops={'edgecolor': 'white', 'linewidth': 2}
+                    )
+
+                    # FIXED: Ensure percentage text is black and bold
                     for autotext in autotexts:
                         autotext.set_color('black')
                         autotext.set_fontweight('bold')
+                        autotext.set_fontsize(10)
 
+                    # FIXED: Ensure labels are black
+                    for text in texts:
+                        text.set_color('black')
+                        text.set_fontweight('bold')
+
+            # Title - FIXED: Black text
             ax.set_title(title, fontsize=13, pad=12, color='black', fontweight='bold')
-            ax.grid(True, alpha=0.2, linestyle='-')
 
+            # Grid - FIXED: Light gray, more visible
+            ax.grid(True, alpha=0.3, linestyle='-', color='gray')
+
+            # Spines - FIXED: Darker border
             for spine in ax.spines.values():
-                spine.set_edgecolor('#cccccc')
-                spine.set_linewidth(1)
+                spine.set_edgecolor('#666666')
+                spine.set_linewidth(1.5)
 
             plt.tight_layout()
 
             with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp:
                 temp_file = tmp.name
-                plt.savefig(temp_file, format='PNG', dpi=100, bbox_inches='tight',
+                plt.savefig(temp_file, format='PNG', dpi=150,  # Higher DPI for clarity
+                            bbox_inches='tight',
                             facecolor='white', edgecolor='none')
                 plt.close(fig)
 
@@ -170,8 +225,11 @@ class PDFReportGenerator(FPDF):
 
         except Exception as e:
             print(f"Error creating chart: {e}")
+            import traceback
+            traceback.print_exc()
 
     def add_recommendations(self, recommendations):
+        """Add recommendations section"""
         self.chapter_title("Recommendations & Action Items")
         self.set_font('Arial', '', 10)
         self.set_text_color(0, 0, 0)
@@ -182,19 +240,19 @@ class PDFReportGenerator(FPDF):
             self.ln(2)
 
     def add_disclaimer(self):
+        """Add report disclaimer"""
         self.ln(8)
         self.set_font('Arial', 'I', 8)
         self.set_text_color(64, 64, 64)
         disclaimer = (
-                "This report is generated automatically by CartiMart POS System. "
-                "Report generated on: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "This report is generated automatically by CartiMart POS System. "
+            "Report generated on: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         )
         self.multi_cell(0, 5, disclaimer)
 
-
 class ReportGenerator:
     @staticmethod
-    def generate_daily_report(model, date_str):
+    def generate_daily_report(database_repository, date_str):
         """Generate COMPLETE daily report - FIXED date handling"""
         pdf = PDFReportGenerator()
         pdf.add_page()
@@ -227,9 +285,9 @@ class ReportGenerator:
         pdf.ln(8)
 
         # Get all data - pass date object instead of string
-        sales_data = model.get_sales_by_date_range(date_obj, date_obj)
-        top_products = model.get_raw_top_selling_products(10, date_obj, date_obj)
-        category_sales = model.get_raw_sales_by_category(date_obj, date_obj)
+        sales_data = database_repository.get_sales_by_date_range(date_obj, date_obj)
+        top_products = database_repository.get_raw_top_selling_products(10, date_obj, date_obj)
+        category_sales = database_repository.get_raw_sales_by_category(date_obj, date_obj)
 
         # Calculate statistics
         total_sales = sum(float(sale[2]) for sale in sales_data) if sales_data else 0.0
@@ -681,6 +739,180 @@ class ReportGenerator:
             "Identify seasonal patterns and plan inventory accordingly.",
             "Recognize best-performing months and replicate strategies.",
             "Plan annual promotions based on category performance."
+        ]
+        pdf.add_recommendations(recommendations)
+
+        pdf.add_disclaimer()
+        return pdf
+
+    @staticmethod
+    def generate_yearly_report_pdf_with_range(model, year, start_date, end_date):
+        """
+        Generate yearly report with custom date range
+
+        Args:
+            model: Database repository
+            year: Year for the report
+            start_date: Start date (date object)
+            end_date: End date (date object)
+        """
+        pdf = PDFReportGenerator()
+        pdf.add_page()
+
+        # Format dates for display
+        start_str = start_date.strftime("%B")
+        end_str = end_date.strftime("%B")
+
+        pdf.set_font('Arial', 'B', 22)
+        pdf.cell(0, 15, f"SALES REPORT: {start_str} - {end_str} {year}", 0, 1, 'C')
+
+        pdf.set_font('Arial', 'I', 16)
+        pdf.set_text_color(13, 110, 253)
+        pdf.cell(0, 10, f"{start_date.strftime('%B %d')} - {end_date.strftime('%B %d, %Y')}", 0, 1, 'C')
+        pdf.ln(10)
+
+        # Get data for the date range
+        sales_data = model.get_sales_by_date_range(start_date, end_date)
+        top_products = model.get_raw_top_selling_products(10, start_date, end_date)
+        category_sales = model.get_raw_sales_by_category(start_date, end_date)
+
+        if not sales_data:
+            pdf.set_font('Arial', 'I', 12)
+            pdf.cell(0, 10, f"No sales data found for this period", 0, 1, 'C')
+            pdf.add_disclaimer()
+            return pdf
+
+        # Calculate statistics
+        total_sales = sum(float(sale[2]) for sale in sales_data)
+        total_transactions = len(sales_data)
+        avg_transaction = total_sales / total_transactions if total_transactions > 0 else 0
+
+        # Executive Summary
+        pdf.chapter_title(f"Period Summary: {start_str} - {end_str} {year}")
+        stats = [
+            ("Total Revenue", f"PHP {total_sales:,.0f}", "Period Total", (13, 110, 253)),
+            ("Transactions", f"{total_transactions:,}", "Completed", (76, 175, 80)),
+            ("Avg. Sale", f"PHP {avg_transaction:,.0f}", "Per Transaction", (255, 193, 7))
+        ]
+        pdf.add_stat_box_row(stats)
+        pdf.ln(12)
+
+        # Monthly breakdown if span is multiple months
+        pdf.chapter_subtitle("Period Performance")
+
+        monthly_data = {}
+        for sale in sales_data:
+            sale_date = sale[3]
+            if isinstance(sale_date, str):
+                month_key = sale_date[:7]  # Get YYYY-MM part
+            elif hasattr(sale_date, 'strftime'):
+                month_key = sale_date.strftime('%Y-%m')
+            else:
+                continue
+
+            if month_key not in monthly_data:
+                monthly_data[month_key] = {'count': 0, 'total': 0}
+
+            monthly_data[month_key]['count'] += 1
+            monthly_data[month_key]['total'] += float(sale[2])
+
+        # Monthly chart if multiple months
+        if len(monthly_data) > 1:
+            chart_data = {}
+            for month_key in sorted(monthly_data.keys()):
+                month_name = datetime.strptime(month_key, '%Y-%m').strftime('%b')
+                chart_data[month_name] = monthly_data[month_key]['total']
+
+            if chart_data:
+                pdf.add_chart("Revenue by Month", chart_data, 'bar')
+
+        # Monthly table
+        pdf.ln(8)
+        headers = ["Month", "Transactions", "Revenue"]
+        col_widths = [60, 60, 70]
+
+        table_data = []
+        for month_key in sorted(monthly_data.keys()):
+            month_name = datetime.strptime(month_key, '%Y-%m').strftime('%B %Y')
+            table_data.append([
+                month_name,
+                str(monthly_data[month_key]['count']),
+                f"PHP {monthly_data[month_key]['total']:,.2f}"
+            ])
+
+        pdf.create_data_table(headers, table_data, col_widths)
+
+        # Top Products
+        if top_products:
+            pdf.add_page()
+            pdf.chapter_title("Top Selling Products")
+
+            product_data = {}
+            for product in top_products:
+                if len(product) >= 3:
+                    name = product[0][:20] + "..." if len(product[0]) > 20 else product[0]
+                    revenue = float(product[2])
+                    product_data[name] = revenue
+
+            if product_data:
+                pdf.add_chart("Top Products by Revenue", product_data, 'bar')
+
+            pdf.ln(8)
+            pdf.chapter_subtitle("Detailed Product Performance")
+            headers = ["Product", "Qty Sold", "Revenue"]
+            col_widths = [90, 45, 55]
+
+            table_data = []
+            for product in top_products:
+                if len(product) >= 3:
+                    name = product[0][:40] + "..." if len(product[0]) > 40 else product[0]
+                    table_data.append([
+                        name,
+                        str(product[1]),
+                        f"PHP {float(product[2]):,.2f}"
+                    ])
+
+            pdf.create_data_table(headers, table_data, col_widths)
+
+        # Category Performance
+        if category_sales:
+            pdf.add_page()
+            pdf.chapter_title("Category Performance")
+
+            category_data = {}
+            for category in category_sales:
+                if len(category) >= 4:
+                    cat_name = category[0] or "Uncategorized"
+                    revenue = float(category[3])
+                    category_data[cat_name] = revenue
+
+            if category_data:
+                pdf.add_chart("Revenue by Category", category_data, 'pie')
+
+                pdf.ln(8)
+                pdf.chapter_subtitle("Detailed Category Breakdown")
+                headers = ["Category", "Items Sold", "Revenue"]
+                col_widths = [70, 55, 65]
+
+                table_data = []
+                for cat in category_sales:
+                    if len(cat) >= 4:
+                        table_data.append([
+                            cat[0] or "Uncategorized",
+                            str(cat[2]),
+                            f"PHP {float(cat[3]):,.2f}"
+                        ])
+
+                pdf.create_data_table(headers, table_data, col_widths)
+
+        # Recommendations
+        pdf.add_page()
+        recommendations = [
+            f"Period revenue achieved: PHP {total_sales:,.2f}",
+            "Review period trends for future planning.",
+            "Identify patterns in top-performing months.",
+            "Plan inventory based on category performance.",
+            "Use insights for next period's strategy."
         ]
         pdf.add_recommendations(recommendations)
 

@@ -1,22 +1,17 @@
-"""
-Main System View for CartiMart POS System
-Contains all main interface components including:
-- Dashboard Page
-- POS (Point of Sale) Page
-- Inventory Management Page
-- Reports Page
-- Various dialog windows and custom widgets
-"""
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QHeaderView, QLineEdit,
     QFrame, QGridLayout, QScrollArea, QStackedWidget, QAbstractItemView,
     QDialog, QFormLayout, QDateEdit, QMessageBox, QComboBox, QSpinBox, QDoubleSpinBox,
-    QProgressBar, QGroupBox, QFileDialog, QApplication, QProgressDialog
+    QProgressBar, QFileDialog, QApplication, QProgressDialog
 )
 from PyQt6.QtCore import Qt, QSize, pyqtSignal, QDate, QRect
 from PyQt6.QtGui import QFont, QPixmap, QColor, QCursor, QPainter, QPen, QBrush, QFontMetrics, QIcon
+from PyQt6.QtPrintSupport import QPrinter, QPrintDialog
+from PyQt6.QtGui import QTextDocument, QPageSize
+from datetime import datetime
+
 import os
 
 # ==========================================
@@ -27,7 +22,7 @@ import os
 BASE_COLOR = "#4D93F4"
 COMPLEMENTARY_COLORS = {
     "primary": "#4D93F4",  # Main blue color
-    "secondary": "#FFF455",  # Accent yellow
+    "secondary": "#75BCD9",  # Accent yellow
     "accent1": "#3E76C3",  # Darker blue
     "accent2": "#3667AB",  # Even darker blue
     "accent3": "#2E5892",  # Darkest blue
@@ -174,102 +169,191 @@ class ItemDetailsDialog(QDialog):
 
 class ExportReportDialog(QDialog):
     """
-    Dialog for selecting report parameters before PDF generation.
-    Supports daily, monthly, and yearly reports.
+    Dialog for selecting report parameters - FIXED VISIBILITY VERSION
     """
 
     def __init__(self, parent=None):
-        """Initialize export report dialog"""
         super().__init__(parent)
         self.setWindowTitle("Generate Report")
-        self.setFixedSize(400, 320)
+        self.setFixedSize(500, 640)  # ✅ Even taller
         self.setStyleSheet(f"""
             QDialog {{
-                background-color: white;
+                background-color: #FFFFFF;
                 font-family: {FONT_FAMILY};
             }}
+            QLabel {{
+                color: #111827;
+                font-family: {FONT_FAMILY};
+                background: transparent;
+                font-size: 13px;
+            }}
             QComboBox {{
-                color: black;
+                color: #111827;
+                background-color: #FFFFFF;
+                border: 2px solid #D1D5DB;
+                border-radius: 6px;
+                padding: 10px;
+                font-family: {FONT_FAMILY};
+                font-size: 14px;
+                min-height: 30px;
+            }}
+            QComboBox:hover {{
+                border: 2px solid {COMPLEMENTARY_COLORS['primary']};
+            }}
+            QComboBox::drop-down {{
+                border: none;
+                width: 30px;
+            }}
+            QComboBox::down-arrow {{
+                image: none;
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;
+                border-top: 6px solid #111827;
+                width: 0;
+                height: 0;
             }}
             QComboBox QAbstractItemView {{
-                color: black;
+                color: #111827;
+                background-color: #FFFFFF;
+                selection-background-color: {COMPLEMENTARY_COLORS['primary']};
+                selection-color: #FFFFFF;
+                border: 2px solid #D1D5DB;
+                padding: 5px;
+            }}
+            QSpinBox {{
+                color: #111827;
+                background-color: #FFFFFF;
+                border: 2px solid #D1D5DB;
+                border-radius: 6px;
+                padding: 10px;
+                font-family: {FONT_FAMILY};
+                font-size: 14px;
+                min-height: 30px;
+            }}
+            QSpinBox:hover {{
+                border: 2px solid {COMPLEMENTARY_COLORS['primary']};
+            }}
+            QDateEdit {{
+                color: #111827;
+                background-color: #FFFFFF;
+                border: 2px solid #D1D5DB;
+                border-radius: 6px;
+                padding: 10px;
+                font-family: {FONT_FAMILY};
+                font-size: 14px;
+                min-height: 30px;
+            }}
+            QDateEdit:hover {{
+                border: 2px solid {COMPLEMENTARY_COLORS['primary']};
+            }}
+            QDateEdit::drop-down {{
+                border: none;
+                width: 30px;
+            }}
+            QDateEdit::down-arrow {{
+                image: none;
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;
+                border-top: 6px solid #111827;
+                width: 0;
+                height: 0;
+            }}
+            /* Calendar popup styling */
+            QCalendarWidget {{
+                background-color: white;
+            }}
+            QCalendarWidget QToolButton {{
+                color: #111827;
+                background-color: white;
+                font-size: 12px;
+                font-weight: bold;
+            }}
+            QCalendarWidget QMenu {{
+                color: #111827;
+                background-color: white;
+            }}
+            QCalendarWidget QSpinBox {{
+                color: #111827;
                 background-color: white;
                 selection-background-color: {COMPLEMENTARY_COLORS['primary']};
                 selection-color: white;
             }}
-            QSpinBox {{
-                color: black;
+            QCalendarWidget QAbstractItemView {{
+                color: #111827;
+                background-color: white;
+                selection-background-color: {COMPLEMENTARY_COLORS['primary']};
+                selection-color: white;
+            }}
+            QPushButton {{
+                color: white;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 12px;
+                font-family: {FONT_FAMILY};
+                font-size: 14px;
             }}
         """)
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(20, 20, 20, 20)
-        layout.setSpacing(15)
+        layout.setContentsMargins(30, 30, 30, 30)
+        layout.setSpacing(18)
 
-        # Dialog title
+        # Title
         title = QLabel("📊 Generate PDF Report")
-        title.setFont(QFont(FONT_FAMILY, 16, QFont.Weight.Bold))
-        title.setStyleSheet("color: #111827; padding-bottom: 10px;")
+        title.setFont(QFont(FONT_FAMILY, 19, QFont.Weight.Bold))
+        title.setStyleSheet("color: #111827; padding-bottom: 10px; font-size: 19px;")
         layout.addWidget(title)
 
-        # Report type selection
-        type_layout = QHBoxLayout()
+        # Separator
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setStyleSheet("background-color: #E5E7EB; max-height: 2px;")
+        layout.addWidget(line)
+        layout.addSpacing(10)
+
+        # Report type
         type_label = QLabel("Report Type:")
-        type_label.setStyleSheet("color: #4B5563; font-weight: bold;")
-        type_layout.addWidget(type_label)
+        type_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        layout.addWidget(type_label)
 
         self.report_type_combo = QComboBox()
         self.report_type_combo.addItems(["Daily Report", "Monthly Report", "Yearly Report"])
-        self.report_type_combo.setStyleSheet(f"""
-            QComboBox {{
-                padding: 8px;
-                border: 1px solid #D1D5DB;
-                border-radius: 6px;
-                background-color: white;
-                color: black;
-                font-family: {FONT_FAMILY};
-            }}
-        """)
         self.report_type_combo.currentTextChanged.connect(self.update_ui)
-        type_layout.addWidget(self.report_type_combo)
-        type_layout.addStretch()
-        layout.addLayout(type_layout)
+        layout.addWidget(self.report_type_combo)
+        layout.addSpacing(15)
 
-        # Date selection frame (for daily reports)
+        # ==========================================
+        # DAILY REPORT FRAME
+        # ==========================================
         self.date_frame = QFrame()
         date_frame_layout = QVBoxLayout(self.date_frame)
-        date_layout = QHBoxLayout()
+        date_frame_layout.setContentsMargins(0, 0, 0, 0)
+        date_frame_layout.setSpacing(10)
+
         date_label = QLabel("Select Date:")
-        date_label.setStyleSheet("color: #4B5563; font-weight: bold;")
-        date_layout.addWidget(date_label)
+        date_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        date_frame_layout.addWidget(date_label)
 
         self.date_selector = QDateEdit()
         self.date_selector.setDate(QDate.currentDate())
         self.date_selector.setCalendarPopup(True)
         self.date_selector.setDisplayFormat("MMMM dd, yyyy")
-        self.date_selector.setStyleSheet(f"""
-            QDateEdit {{
-                padding: 8px;
-                border: 1px solid #D1D5DB;
-                border-radius: 6px;
-                background-color: white;
-                color: black;
-                font-family: {FONT_FAMILY};
-            }}
-        """)
-        date_layout.addWidget(self.date_selector)
-        date_layout.addStretch()
-        date_frame_layout.addLayout(date_layout)
+        date_frame_layout.addWidget(self.date_selector)
         layout.addWidget(self.date_frame)
 
-        # Month selection frame (for monthly reports)
+        # ==========================================
+        # MONTHLY REPORT FRAME
+        # ==========================================
         self.month_frame = QFrame()
         self.month_frame.setVisible(False)
         month_frame_layout = QVBoxLayout(self.month_frame)
-        month_layout = QHBoxLayout()
+        month_frame_layout.setContentsMargins(0, 0, 0, 0)
+        month_frame_layout.setSpacing(10)
+
         month_label = QLabel("Select Month:")
-        month_label.setStyleSheet("color: #4B5563; font-weight: bold;")
-        month_layout.addWidget(month_label)
+        month_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        month_frame_layout.addWidget(month_label)
 
         self.month_combo = QComboBox()
         self.month_combo.addItems([
@@ -277,90 +361,116 @@ class ExportReportDialog(QDialog):
             "July", "August", "September", "October", "November", "December"
         ])
         self.month_combo.setCurrentIndex(QDate.currentDate().month() - 1)
-        self.month_combo.setStyleSheet(f"""
-            QComboBox {{
-                padding: 8px;
-                border: 1px solid #D1D5DB;
-                border-radius: 6px;
-                background-color: white;
-                color: black;
-                font-family: {FONT_FAMILY};
-            }}
-        """)
-        month_layout.addWidget(self.month_combo)
-        month_layout.addStretch()
-        month_frame_layout.addLayout(month_layout)
+        month_frame_layout.addWidget(self.month_combo)
+
+        month_frame_layout.addSpacing(10)
+
+        month_year_label = QLabel("Year:")
+        month_year_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        month_frame_layout.addWidget(month_year_label)
+
+        self.month_year_spin = QSpinBox()
+        self.month_year_spin.setRange(2020, QDate.currentDate().year())
+        self.month_year_spin.setValue(QDate.currentDate().year())
+        month_frame_layout.addWidget(self.month_year_spin)
+
         layout.addWidget(self.month_frame)
 
-        # Year selection frame
+        # ==========================================
+        # YEARLY REPORT FRAME
+        # ==========================================
         self.year_frame = QFrame()
+        self.year_frame.setVisible(False)
         year_frame_layout = QVBoxLayout(self.year_frame)
-        year_layout = QHBoxLayout()
-        self.year_label = QLabel("Select Year:")
-        self.year_label.setStyleSheet("color: #4B5563; font-weight: bold;")
-        year_layout.addWidget(self.year_label)
+        year_frame_layout.setContentsMargins(0, 0, 0, 0)
+        year_frame_layout.setSpacing(10)
+
+        # Year selection
+        year_label = QLabel("Select Year:")
+        year_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        year_frame_layout.addWidget(year_label)
 
         self.year_spin = QSpinBox()
         self.year_spin.setRange(2020, QDate.currentDate().year())
         self.year_spin.setValue(QDate.currentDate().year())
-        self.year_spin.setStyleSheet(f"""
-            QSpinBox {{
-                padding: 8px;
-                border: 1px solid #D1D5DB;
-                border-radius: 6px;
-                background-color: white;
-                color: black;
-                font-family: {FONT_FAMILY};
-            }}
-        """)
-        year_layout.addWidget(self.year_spin)
-        year_layout.addStretch()
-        year_frame_layout.addLayout(year_layout)
-        layout.addWidget(self.year_frame)
-        self.year_frame.setVisible(False)
+        year_frame_layout.addWidget(self.year_spin)
 
-        # Information label
-        self.info_label = QLabel("Select a date for the daily report")
+        year_frame_layout.addSpacing(12)
+
+        # Date range section
+        range_label = QLabel("📅 Date Range (Optional):")
+        range_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        year_frame_layout.addWidget(range_label)
+
+        # Start month
+        start_label = QLabel("From Month:")
+        start_label.setStyleSheet("color: #374151; font-size: 12px;")
+        year_frame_layout.addWidget(start_label)
+
+        self.start_month_combo = QComboBox()
+        self.start_month_combo.addItems([
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ])
+        self.start_month_combo.setCurrentIndex(0)
+        year_frame_layout.addWidget(self.start_month_combo)
+
+        year_frame_layout.addSpacing(8)
+
+        # End month
+        end_label = QLabel("To Month:")
+        end_label.setStyleSheet("color: #374151; font-size: 12px;")
+        year_frame_layout.addWidget(end_label)
+
+        self.end_month_combo = QComboBox()
+        self.end_month_combo.addItems([
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ])
+        self.end_month_combo.setCurrentIndex(11)
+        year_frame_layout.addWidget(self.end_month_combo)
+
+        layout.addWidget(self.year_frame)
+
+        # Info label
+        self.info_label = QLabel("📅 Select a date for the daily report")
         self.info_label.setStyleSheet("""
-            color: #6B7280; 
-            font-size: 11px; 
+            color: #374151; 
+            font-size: 12px; 
             font-style: italic;
-            padding: 8px;
-            background-color: #F3F4F6;
-            border-radius: 4px;
+            padding: 14px;
+            background-color: #F9FAFB;
+            border-radius: 6px;
+            border: 1px solid #E5E7EB;
         """)
         layout.addWidget(self.info_label)
 
         layout.addStretch()
 
-        # Action buttons
+        # Buttons
         button_layout = QHBoxLayout()
+        button_layout.setSpacing(12)
+
         self.btn_cancel = QPushButton("Cancel")
-        self.btn_cancel.setFixedHeight(40)
+        self.btn_cancel.setFixedHeight(45)
         self.btn_cancel.setStyleSheet(f"""
             QPushButton {{
-                background-color: #F3F4F6;
-                color: #374151;
-                font-weight: bold;
-                border-radius: 6px;
-                font-family: {FONT_FAMILY};
+                background-color: #6B7280;
+                color: white;
             }}
             QPushButton:hover {{
-                background-color: #E5E7EB;
+                background-color: #4B5563;
             }}
         """)
         self.btn_cancel.clicked.connect(self.reject)
         button_layout.addWidget(self.btn_cancel)
 
-        self.btn_generate = QPushButton("Generate PDF")
-        self.btn_generate.setFixedHeight(40)
+        self.btn_generate = QPushButton("📄 Generate PDF")
+        self.btn_generate.setFixedHeight(45)
         self.btn_generate.setStyleSheet(f"""
             QPushButton {{
                 background-color: {COMPLEMENTARY_COLORS['primary']};
-                color: black;
-                font-weight: bold;
-                border-radius: 6px;
-                font-family: {FONT_FAMILY};
+                color: white;
             }}
             QPushButton:hover {{
                 background-color: {COMPLEMENTARY_COLORS['accent1']};
@@ -373,48 +483,38 @@ class ExportReportDialog(QDialog):
         self.setLayout(layout)
 
     def update_ui(self, report_type):
-        """
-        Update UI based on selected report type
+        """Update UI based on report type"""
+        self.date_frame.setVisible(False)
+        self.month_frame.setVisible(False)
+        self.year_frame.setVisible(False)
 
-        Args:
-            report_type: Selected report type (Daily, Monthly, Yearly)
-        """
         if report_type == "Daily Report":
             self.date_frame.setVisible(True)
-            self.month_frame.setVisible(False)
-            self.year_frame.setVisible(False)
-            self.year_label.setText("Select Year:")
             self.info_label.setText("📅 Select a specific date for the daily report")
         elif report_type == "Monthly Report":
-            self.date_frame.setVisible(False)
             self.month_frame.setVisible(True)
-            self.year_frame.setVisible(True)
-            self.year_label.setText("Year:")
             self.info_label.setText("📊 Select month and year for the monthly report")
         elif report_type == "Yearly Report":
-            self.date_frame.setVisible(False)
-            self.month_frame.setVisible(False)
             self.year_frame.setVisible(True)
-            self.year_label.setText("Select Year:")
-            self.info_label.setText("📈 Select a year for the yearly report")
+            self.info_label.setText("📈 Select year and date range (e.g., Jan-Dec or Aug-Nov)")
 
     def get_report_type(self):
-        """Get selected report type"""
         return self.report_type_combo.currentText()
 
     def get_date(self):
-        """Get selected date for daily reports"""
         return self.date_selector.date().toPyDate()
 
     def get_month(self):
-        """Get selected month for monthly reports"""
         return self.month_combo.currentIndex() + 1
 
     def get_year(self):
-        """Get selected year for reports"""
         return self.year_spin.value()
 
+    def get_start_month(self):
+        return self.start_month_combo.currentIndex() + 1
 
+    def get_end_month(self):
+        return self.end_month_combo.currentIndex() + 1
 # ==========================================
 # CUSTOM WIDGETS
 # ==========================================
@@ -504,24 +604,47 @@ class DashboardCard(QFrame):
         """Handle mouse click on card"""
         self.clicked.emit()
 
-    def update_data(self, value, subtitle, subtitle_color=None):
+    def update_data(self, value, subtitle, color=None):
         """
-        Update card data
+        Update card data - FIXED VERSION
 
         Args:
             value: New main value
             subtitle: New subtitle text
-            subtitle_color: New subtitle color
+            color: New subtitle color (optional)
         """
-        self.lbl_value.setText(value)
-        self.lbl_sub.setText(subtitle)
-        if subtitle_color:
-            self.lbl_sub.setStyleSheet(f"""
-                color: {subtitle_color}; 
-                font-size: 11px; 
-                font-weight: bold; 
-                background-color: transparent; 
-            """)
+        print(f"  Updating card: value='{value}', subtitle='{subtitle}'")
+
+        try:
+            # Update value label
+            if self.lbl_value:
+                self.lbl_value.setText(value)
+                print(f"    Value label updated to: {value}")
+
+            # Update subtitle label
+            if self.lbl_sub:
+                self.lbl_sub.setText(subtitle)
+                print(f"    Subtitle updated to: {subtitle}")
+
+                # Update subtitle color if provided
+                if color:
+                    self.lbl_sub.setStyleSheet(f"""
+                        color: {color}; 
+                        font-size: 10px; 
+                        font-weight: bold; 
+                        background-color: transparent; 
+                        margin-top: 5px;
+                        font-family: {FONT_FAMILY};
+                    """)
+                    print(f"    Subtitle color updated to: {color}")
+
+            # Force widget update
+            self.update()
+            self.repaint()
+            print(f"    Card widgets refreshed")
+
+        except Exception as e:
+            print(f"    ✗ Error updating card: {e}")
 
 
 class ProductCard(QFrame):
@@ -787,23 +910,384 @@ class SimpleBarChart(QWidget):
         pass
 
 
+class ReceiptPrinter:
+    """Handles receipt generation and printing"""
+
+    @staticmethod
+    def generate_receipt_html(transactions, total_amount, cashier_name="Cashier"):
+        """Generate HTML receipt with clean design and detailed items"""
+        current_date = datetime.now().strftime('%B %d, %Y')
+        current_time = datetime.now().strftime('%I:%M %p')
+
+        html = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <style>
+                @page {{
+                    size: A4;
+                    margin: 2cm;
+                }}
+                body {{
+                    font-family: 'Arial', sans-serif;
+                    max-width: 750px;
+                    margin: 0 auto;
+                    padding: 30px;
+                    background: white;
+                    color: #1a1a1a;
+                }}
+                .header {{
+                    text-align: center;
+                    border-bottom: 2px solid #000;
+                    padding-bottom: 15px;
+                    margin-bottom: 20px;
+                }}
+                .header h1 {{
+                    margin: 8px 0;
+                    font-size: 28px;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                }}
+                .header p {{
+                    margin: 4px 0;
+                    font-size: 11px;
+                    color: #555;
+                }}
+                .info {{
+                    margin-bottom: 20px;
+                    font-size: 11px;
+                    padding-bottom: 15px;
+                    border-bottom: 1px solid #ddd;
+                }}
+                .info-row {{
+                    display: flex;
+                    justify-content: space-between;
+                    margin: 5px 0;
+                    line-height: 1.6;
+                }}
+                .info-row strong {{
+                    color: #333;
+                }}
+
+                /* Transaction Styling */
+                .transaction {{
+                    margin-bottom: 25px;
+                    page-break-inside: avoid;
+                    border: 1px solid #e0e0e0;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    background: #fafafa;
+                }}
+                .transaction-header {{
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 10px 15px;
+                    font-weight: bold;
+                    font-size: 12px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }}
+                .transaction-id {{
+                    font-size: 11px;
+                    opacity: 0.95;
+                }}
+                .transaction-time {{
+                    font-size: 10px;
+                    opacity: 0.9;
+                }}
+
+                /* Items Table */
+                .items-table {{
+                    width: 100%;
+                    border-collapse: collapse;
+                    background: white;
+                }}
+                .items-table thead {{
+                    background: #f5f5f5;
+                }}
+                .items-table th {{
+                    padding: 8px 12px;
+                    text-align: left;
+                    font-size: 10px;
+                    font-weight: bold;
+                    color: #555;
+                    border-bottom: 2px solid #ddd;
+                }}
+                .items-table td {{
+                    padding: 10px 12px;
+                    font-size: 11px;
+                    border-bottom: 1px solid #f0f0f0;
+                }}
+                .items-table tr:last-child td {{
+                    border-bottom: none;
+                }}
+                .items-table .item-name {{
+                    color: #1a1a1a;
+                    font-weight: 500;
+                }}
+                .items-table .item-qty {{
+                    text-align: center;
+                    color: #666;
+                    font-weight: bold;
+                }}
+                .items-table .item-price {{
+                    text-align: right;
+                    color: #1a1a1a;
+                    font-weight: 600;
+                }}
+
+                /* Transaction Total */
+                .transaction-total {{
+                    background: #f9f9f9;
+                    padding: 12px 15px;
+                    display: flex;
+                    justify-content: space-between;
+                    font-weight: bold;
+                    font-size: 12px;
+                    color: #333;
+                    border-top: 2px solid #e0e0e0;
+                }}
+
+                /* Grand Total Section */
+                .grand-total {{
+                    margin-top: 30px;
+                    padding-top: 20px;
+                    border-top: 3px double #000;
+                }}
+                .summary-row {{
+                    display: flex;
+                    justify-content: space-between;
+                    margin: 8px 0;
+                    font-size: 12px;
+                    color: #555;
+                }}
+                .total-row {{
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 15px;
+                    padding-top: 15px;
+                    border-top: 2px solid #333;
+                    font-size: 18px;
+                    font-weight: bold;
+                    color: #000;
+                }}
+
+                /* Footer */
+                .footer {{
+                    text-align: center;
+                    margin-top: 30px;
+                    padding-top: 20px;
+                    border-top: 2px solid #000;
+                    font-size: 10px;
+                    color: #666;
+                }}
+                .footer p {{
+                    margin: 5px 0;
+                }}
+                .footer strong {{
+                    color: #333;
+                    font-size: 12px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>🛒 CARTIMART</h1>
+                <p>Point of Sale System</p>
+                <p>Transaction Receipt</p>
+            </div>
+
+            <div class="info">
+                <div class="info-row">
+                    <span><strong>Date:</strong></span>
+                    <span>{current_date}</span>
+                </div>
+                <div class="info-row">
+                    <span><strong>Time:</strong></span>
+                    <span>{current_time}</span>
+                </div>
+                <div class="info-row">
+                    <span><strong>Cashier:</strong></span>
+                    <span>{cashier_name}</span>
+                </div>
+                <div class="info-row">
+                    <span><strong>Total Transactions:</strong></span>
+                    <span>{len(transactions)}</span>
+                </div>
+            </div>
+        """
+
+        # Add each transaction with detailed items
+        for idx, txn in enumerate(transactions, 1):
+            items_text = txn['items']
+            txn_time = txn['time']
+            txn_id = txn['transaction_id']
+            txn_amount = txn['amount']
+
+            html += f"""
+            <div class="transaction">
+                <div class="transaction-header">
+                    <span class="transaction-id">Transaction #{idx}: {txn_id}</span>
+                    <span class="transaction-time">⏰ {txn_time}</span>
+                </div>
+
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">Item Description</th>
+                            <th style="width: 20%; text-align: center;">Qty</th>
+                            <th style="width: 30%; text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            """
+
+            # Parse items from the transaction
+            if items_text and items_text != "No items":
+                items = items_text.split(", ")
+
+                for item in items:
+                    # Extract item name and quantity
+                    if " (x" in item:
+                        parts = item.rsplit(" (x", 1)
+                        item_name = parts[0].strip()
+                        qty_str = parts[1].rstrip(")").strip()
+
+                        html += f"""
+                        <tr>
+                            <td class="item-name">{item_name}</td>
+                            <td class="item-qty">× {qty_str}</td>
+                            <td class="item-price">{txn_amount}</td>
+                        </tr>
+                        """
+                    else:
+                        # Fallback if format is different
+                        html += f"""
+                        <tr>
+                            <td class="item-name">{item.strip()}</td>
+                            <td class="item-qty">× 1</td>
+                            <td class="item-price">{txn_amount}</td>
+                        </tr>
+                        """
+            else:
+                html += f"""
+                <tr>
+                    <td class="item-name" colspan="3" style="text-align: center; color: #999;">
+                        No item details available
+                    </td>
+                </tr>
+                """
+
+            html += f"""
+                    </tbody>
+                </table>
+
+                <div class="transaction-total">
+                    <span>Transaction Subtotal:</span>
+                    <span>{txn_amount}</span>
+                </div>
+            </div>
+            """
+
+        # Grand total section
+        html += f"""
+            <div class="grand-total">
+                <div class="summary-row">
+                    <span>Number of Transactions:</span>
+                    <span>{len(transactions)}</span>
+                </div>
+                <div class="total-row">
+                    <span>TOTAL SALES:</span>
+                    <span>₱ {total_amount:,.2f}</span>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p><strong>Thank you for using CartiMart!</strong></p>
+                <p>This is an electronically generated receipt</p>
+                <p>Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
+                <p style="margin-top: 10px;">For inquiries, contact your store manager</p>
+            </div>
+        </body>
+        </html>
+        """
+
+        return html
+
+    @staticmethod
+    def print_receipt(html_content, parent_widget=None):
+        """Print receipt using system print dialog"""
+        try:
+            printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+            printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
+
+            dialog = QPrintDialog(printer, parent_widget)
+            dialog.setWindowTitle("Print Receipt")
+
+            if dialog.exec() == QPrintDialog.DialogCode.Accepted:
+                document = QTextDocument()
+                document.setHtml(html_content)
+                document.print(printer)
+                return True
+            return False
+
+        except Exception as e:
+            print(f"Error printing receipt: {e}")
+            QMessageBox.warning(
+                parent_widget,
+                "Print Error",
+                f"Could not print receipt: {str(e)}"
+            )
+            return False
+
+    @staticmethod
+    def save_receipt_pdf(html_content, filename, parent_widget=None):
+        """Save receipt as PDF file"""
+        try:
+            printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+            printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
+            printer.setOutputFileName(filename)
+            printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
+
+            document = QTextDocument()
+            document.setHtml(html_content)
+            document.print(printer)
+
+            return True
+
+        except Exception as e:
+            print(f"Error saving PDF: {e}")
+            QMessageBox.warning(
+                parent_widget,
+                "Save Error",
+                f"Could not save PDF: {str(e)}"
+            )
+            return False
+
+
 class TransactionHistoryDialog(QDialog):
     """
-    Dialog for displaying today's transaction history.
-    Used by cashiers to review daily sales.
+    Dialog for displaying today's transaction history with print/export capabilities.
+    ENHANCED: Now includes print and PDF export buttons
     """
 
     def __init__(self, parent=None):
         """Initialize transaction history dialog"""
         super().__init__(parent)
         self.setWindowTitle("Today's Transaction History")
-        self.setFixedSize(600, 500)
+        self.setFixedSize(650, 550)  # Slightly wider for buttons
         self.setStyleSheet(f"""
             QDialog {{
                 background-color: white;
                 font-family: {FONT_FAMILY};
             }}
         """)
+
+        # Store data for printing
+        self.transactions_data = []
+        self.total_sales = 0.0
+        self.cashier_name = "Cashier"
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 15, 15, 15)
@@ -912,10 +1396,14 @@ class TransactionHistoryDialog(QDialog):
         summary_layout.addStretch()
         layout.addWidget(summary_frame)
 
-        # Close button
-        btn_close = QPushButton("Close")
-        btn_close.setFixedHeight(40)
-        btn_close.setStyleSheet(f"""
+        # Button layout
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
+
+        # Print button
+        btn_print = QPushButton("🖨️  Print Receipt")
+        btn_print.setFixedHeight(40)
+        btn_print.setStyleSheet(f"""
             QPushButton {{
                 background-color: {COMPLEMENTARY_COLORS['primary']};
                 color: white;
@@ -927,24 +1415,68 @@ class TransactionHistoryDialog(QDialog):
                 background-color: {COMPLEMENTARY_COLORS['accent1']};
             }}
         """)
-        btn_close.clicked.connect(self.accept)
-        layout.addWidget(btn_close)
+        btn_print.clicked.connect(self.print_receipt)
+        button_layout.addWidget(btn_print)
 
-    def update_data(self, transactions, total_amount):
+        # Export PDF button
+        btn_export = QPushButton("📄 Export PDF")
+        btn_export.setFixedHeight(40)
+        btn_export.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {COMPLEMENTARY_COLORS['accent2']};
+                color: white;
+                font-weight: bold;
+                border-radius: 6px;
+                font-family: {FONT_FAMILY};
+            }}
+            QPushButton:hover {{
+                background-color: {COMPLEMENTARY_COLORS['accent3']};
+            }}
+        """)
+        btn_export.clicked.connect(self.export_pdf)
+        button_layout.addWidget(btn_export)
+
+        # Close button
+        btn_close = QPushButton("Close")
+        btn_close.setFixedHeight(40)
+        btn_close.setStyleSheet(f"""
+            QPushButton {{
+                background-color: #6B7280;
+                color: white;
+                font-weight: bold;
+                border-radius: 6px;
+                font-family: {FONT_FAMILY};
+            }}
+            QPushButton:hover {{
+                background-color: #4B5563;
+            }}
+        """)
+        btn_close.clicked.connect(self.accept)
+        button_layout.addWidget(btn_close)
+
+        layout.addLayout(button_layout)
+
+    def update_data(self, transactions, total_amount, cashier_name="Cashier"):
         """
         Update dialog with transaction data
 
         Args:
             transactions: List of transaction dictionaries
             total_amount: Total sales amount
+            cashier_name: Name of the cashier
         """
         from datetime import datetime
+
+        # Store data for printing/exporting
+        self.transactions_data = transactions
+        self.total_sales = total_amount
+        self.cashier_name = cashier_name
 
         # Update date
         self.lbl_date.setText(f"Date: {datetime.now().strftime('%B %d, %Y')}")
 
         # Update summary
-        self.lbl_summary.setText(f"Total Transactions: {len(transactions)}")
+        self.lbl_summary.setText(f"Total Transactions: {len(transactions)} | Cashier: {cashier_name}")
 
         # Update total sales
         self.lbl_total.setText(f"Total Sales Today: ₱ {total_amount:,.2f}")
@@ -957,6 +1489,62 @@ class TransactionHistoryDialog(QDialog):
             self.table.setItem(i, 2, QTableWidgetItem(transaction['items']))
             self.table.setItem(i, 3, QTableWidgetItem(transaction['amount']))
 
+    def print_receipt(self):
+        """Print receipt using system printer"""
+        if not self.transactions_data:
+            QMessageBox.warning(self, "No Data", "No transactions to print.")
+            return
+
+        # Generate HTML receipt
+        html = ReceiptPrinter.generate_receipt_html(
+            self.transactions_data,
+            self.total_sales,
+            self.cashier_name
+        )
+
+        # Print
+        if ReceiptPrinter.print_receipt(html, self):
+            QMessageBox.information(
+                self,
+                "✅ Print Sent",
+                "Receipt has been sent to the printer."
+            )
+
+    def export_pdf(self):
+        """Export receipt as PDF"""
+        if not self.transactions_data:
+            QMessageBox.warning(self, "No Data", "No transactions to export.")
+            return
+
+        # Get save location
+        from datetime import datetime
+        default_filename = f"CartiMart_Receipt_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+        filename, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save Receipt",
+            default_filename,
+            "PDF Files (*.pdf)"
+        )
+
+        if filename:
+            if not filename.lower().endswith('.pdf'):
+                filename += '.pdf'
+
+            # Generate HTML receipt
+            html = ReceiptPrinter.generate_receipt_html(
+                self.transactions_data,
+                self.total_sales,
+                self.cashier_name
+            )
+
+            # Save PDF
+            if ReceiptPrinter.save_receipt_pdf(html, filename, self):
+                QMessageBox.information(
+                    self,
+                    "✅ Export Success",
+                    f"Receipt saved successfully!\n\nFile: {os.path.basename(filename)}"
+                )
 
 # ==========================================
 # MAIN SYSTEM PAGES
@@ -1018,6 +1606,8 @@ class DashboardPage(QWidget):
         cards_layout.addStretch()
         layout.addLayout(cards_layout)
         layout.addSpacing(60)
+
+
 
         # Recent transactions section
         lbl_activity = QLabel("Recent Transactions")
@@ -1141,29 +1731,13 @@ class PosPage(QWidget):
         search_filter_row.addWidget(self.search_input, 60)
         search_filter_row.addSpacing(20)
 
-        # Category filter buttons
-        btn_style = f"""
-            QPushButton {{ 
-                background-color: {COMPLEMENTARY_COLORS['primary']}; 
-                color: "141313"; 
-                border-radius: 8px; 
-                padding: 8px 15px; 
-                font-weight: bold; 
-                border: none;
-                font-family: {FONT_FAMILY};
-            }}
-            QPushButton:hover {{ 
-                border: 2px solid {COMPLEMENTARY_COLORS['primary']};
-                background-color: #2C38A1; 
-                color: #141313;
-            }}
-        """
+        # Category filter buttons - WITH FIXED STYLING
         self.btn_food = QPushButton("Food")
-        self.btn_food.setStyleSheet(btn_style)
         self.btn_essentials = QPushButton("Essentials")
-        self.btn_essentials.setStyleSheet(btn_style)
         self.btn_beverages = QPushButton("Beverages")
-        self.btn_beverages.setStyleSheet(btn_style)
+
+        # Apply proper styling to category buttons
+        self.setup_category_buttons()
 
         search_filter_row.addWidget(self.btn_food)
         search_filter_row.addWidget(self.btn_essentials)
@@ -1404,21 +1978,44 @@ class PosPage(QWidget):
         layout.addWidget(left_container, 70)
         layout.addWidget(right_container, 30)
 
+    def setup_category_buttons(self):
+        """Setup category filter buttons with proper styling and visibility"""
+
+        btn_style = f"""
+               QPushButton {{ 
+                   background-color: {COMPLEMENTARY_COLORS['primary']}; 
+                   color: white; 
+                   border-radius: 8px; 
+                   padding: 10px 20px; 
+                   font-weight: bold; 
+                   border: 2px solid {COMPLEMENTARY_COLORS['dark']};
+                   font-family: {FONT_FAMILY};
+                   font-size: 14px;
+                   min-width: 100px;
+                   min-height: 40px;
+               }}
+               QPushButton:hover {{ 
+                   background-color: {COMPLEMENTARY_COLORS['accent1']};
+                   border: 2px solid white;
+               }}
+               QPushButton:pressed {{
+                   background-color: {COMPLEMENTARY_COLORS['accent2']};
+               }}
+           """
+
+        self.btn_food.setStyleSheet(btn_style)
+        self.btn_essentials.setStyleSheet(btn_style)
+        self.btn_beverages.setStyleSheet(btn_style)
+
+        self.btn_food.setVisible(True)
+        self.btn_essentials.setVisible(True)
+        self.btn_beverages.setVisible(True)
+
+        self.btn_food.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_essentials.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_beverages.setCursor(Qt.CursorShape.PointingHandCursor)
+
     def add_product_button(self, name, price, stock, row, col, icon_pixmap=None):
-        """
-        Add product card to grid
-
-        Args:
-            name: Product name
-            price: Product price
-            stock: Product stock
-            row: Grid row
-            col: Grid column
-            icon_pixmap: Product image
-
-        Returns:
-            Created product card
-        """
         card = ProductCard(name, price, stock, icon_pixmap)
         self.grid_layout.addWidget(card, row, col)
         return card
@@ -1941,120 +2538,220 @@ class ReportsPage(QWidget):
                 dialog.get_report_type(),
                 dialog.get_date(),
                 dialog.get_month(),
-                dialog.get_year()
+                dialog.get_year(),
+                dialog.get_start_month(),  # New parameter
+                dialog.get_end_month()  # New parameter
             )
 
-    def export_pdf_report(self, report_type, date, month, year):
+    def export_pdf_report(self, report_type, date, month, year, start_month=1, end_month=12):
         """
-        Generate and export PDF report
+        Generate and export PDF report - FIXED VERSION
 
         Args:
             report_type: Type of report (Daily, Monthly, Yearly)
             date: Date for daily report
-            month: Month for monthly report
-            year: Year for report
+            month: Month number (1-12) for monthly report
+            year: Year for reports
+            start_month: Start month for yearly date range (1-12)
+            end_month: End month for yearly date range (1-12)
         """
         try:
-            # Get controller reference
-            controller = self.get_controller()
-            if not controller:
-                QMessageBox.warning(self, "Error", "Cannot access system controller.")
+            print(f"\n=== PDF EXPORT STARTED ===")
+            print(f"Report: {report_type}, Year: {year}, Month: {month}, Months: {start_month}-{end_month}")
+
+            main_window = self.window()
+            if not main_window or not hasattr(main_window, 'controller'):
+                QMessageBox.critical(self, "Error", "Cannot access system controller.")
                 return
 
-            # Show progress dialog
-            progress_dialog = QProgressDialog("Generating PDF Report...", "Cancel", 0, 100, self)
-            progress_dialog.setWindowTitle("Report Generation")
-            progress_dialog.setWindowModality(Qt.WindowModality.WindowModal)
-            progress_dialog.setMinimumDuration(0)
-            progress_dialog.setValue(10)
+            controller = main_window.controller
+
+            # Progress dialog
+            progress = QProgressDialog("Generating PDF Report...", "Cancel", 0, 100, self)
+            progress.setWindowTitle("Report Generation")
+            progress.setWindowModality(Qt.WindowModality.WindowModal)
+            progress.setMinimumDuration(0)
+            progress.setFixedSize(450, 150)
+            progress.setStyleSheet(f"""
+                QProgressDialog {{
+                    background-color: white;
+                    font-family: {FONT_FAMILY};
+                }}
+                QLabel {{
+                    color: #172C49;
+                    font-size: 14px;
+                    font-weight: bold;
+                    padding: 12px;
+                }}
+                QPushButton {{
+                    background-color: #6B7280;
+                    color: white;
+                    border-radius: 6px;
+                    padding: 8px 16px;
+                    min-width: 80px;
+                }}
+                QProgressBar {{
+                    border: 2px solid #D1D5DB;
+                    border-radius: 6px;
+                    text-align: center;
+                    background-color: #F3F4F6;
+                    min-height: 25px;
+                }}
+                QProgressBar::chunk {{
+                    background-color: {COMPLEMENTARY_COLORS['primary']};
+                    border-radius: 4px;
+                }}
+            """)
+
+            progress.setValue(10)
             QApplication.processEvents()
 
-            progress_dialog.setValue(30)
-            QApplication.processEvents()
+            # Generate PDF
+            pdf = None
+            filename = ""
 
             try:
-                # Generate appropriate report
                 if report_type == "Daily Report":
-                    pdf = controller.model.generate_daily_report_pdf(date)
-                    title = f"Daily_Report_{date.strftime('%Y-%m-%d')}"
+                    progress.setLabelText("📅 Generating daily report...")
+                    QApplication.processEvents()
+
+                    date_str = date.strftime('%Y-%m-%d')
+                    pdf = controller.repository.generate_daily_report_pdf(date_str)
+                    filename = f"Daily_Report_{date_str}"
+                    print(f"✅ Daily report generated for {date_str}")
+
                 elif report_type == "Monthly Report":
-                    pdf = controller.model.generate_monthly_report_pdf(year, month)
-                    title = f"Monthly_Report_{year}_{month:02d}"
+                    progress.setLabelText("📊 Generating monthly report...")
+                    QApplication.processEvents()
+
+                    # ✅ FIX: Pass year and month as separate arguments
+                    print(f"Calling generate_monthly_report_pdf with year={year}, month={month}")
+
+                    # Create the year-month string for filename
+                    year_month_str = f"{year}-{month:02d}"
+
+                    # Call the method with the year-month string
+                    pdf = controller.repository.generate_monthly_report_pdf(year_month_str)
+                    filename = f"Monthly_Report_{year_month_str}"
+                    print(f"✅ Monthly report generated for {year_month_str}")
+
                 elif report_type == "Yearly Report":
-                    pdf = controller.model.generate_yearly_report_pdf(year)
-                    title = f"Yearly_Report_{year}"
+                    from datetime import date as date_obj, timedelta
+
+                    # Create date range
+                    start_date = date_obj(year, start_month, 1)
+
+                    if end_month == 12:
+                        end_date = date_obj(year, 12, 31)
+                    else:
+                        next_month = date_obj(year, end_month + 1, 1)
+                        end_date = next_month - timedelta(days=1)
+
+                    month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+                    if start_month == 1 and end_month == 12:
+                        progress.setLabelText(f"📈 Generating yearly report for {year}...")
+                        filename = f"Yearly_Report_{year}"
+                    else:
+                        start_name = month_names[start_month - 1]
+                        end_name = month_names[end_month - 1]
+                        progress.setLabelText(f"📈 Generating {start_name}-{end_name} {year}...")
+                        filename = f"Report_{year}_{start_name}_to_{end_name}"
+
+                    QApplication.processEvents()
+
+                    print(f"Calling generate_yearly_report_pdf_with_range")
+                    print(f"  year={year}, start_date={start_date}, end_date={end_date}")
+
+                    pdf = controller.repository.generate_yearly_report_pdf_with_range(
+                        year, start_date, end_date
+                    )
+                    print(f"✅ Yearly report generated")
+
                 else:
-                    QMessageBox.warning(self, "Error", "Invalid report type selected.")
-                    return
-            except AttributeError as e:
-                QMessageBox.critical(
-                    self,
-                    "Missing Method",
-                    f"PDF generation method not found in model."
-                )
-                return
+                    raise ValueError(f"Unknown report type: {report_type}")
+
+                progress.setValue(70)
+                progress.setLabelText("💾 Preparing to save...")
+                QApplication.processEvents()
+
+                if not pdf:
+                    raise Exception("PDF generation returned None")
+
             except Exception as e:
+                progress.close()
+                print(f"❌ Error during PDF generation: {e}")
+                import traceback
+                traceback.print_exc()
                 QMessageBox.critical(
                     self,
                     "Generation Error",
-                    f"Failed to generate PDF."
+                    f"Failed to generate PDF report.\n\nError: {str(e)}"
                 )
                 return
 
-            progress_dialog.setValue(70)
-            QApplication.processEvents()
-
-            # Get save location
+            # Save PDF
             file_path, _ = QFileDialog.getSaveFileName(
                 self,
                 "Save PDF Report",
-                f"CartiMart_{title}.pdf",
+                f"CartiMart_{filename}.pdf",
                 "PDF Files (*.pdf);;All Files (*)"
             )
 
             if not file_path:
-                progress_dialog.close()
+                progress.close()
+                print("User cancelled save dialog")
                 return
 
             if not file_path.lower().endswith('.pdf'):
                 file_path += '.pdf'
 
             try:
-                # Save PDF file
-                pdf.output(file_path)
-                progress_dialog.setValue(100)
+                progress.setLabelText("💾 Saving PDF file...")
+                progress.setValue(90)
                 QApplication.processEvents()
 
-                # Show success message
-                success_msg = QMessageBox()
-                success_msg.setWindowTitle("✅ Report Generated")
-                success_msg.setText(f"PDF report generated successfully!")
-                success_msg.setInformativeText(
-                    f"📄 File: {os.path.basename(file_path)}\n"
-                    f"📁 Location: {os.path.dirname(file_path)}\n"
-                    f"📊 Type: {report_type}"
-                )
-                success_msg.setStandardButtons(QMessageBox.StandardButton.Ok)
-                success_msg.setDefaultButton(QMessageBox.StandardButton.Ok)
-                success_msg.exec()
+                print(f"Saving PDF to: {file_path}")
+                pdf.output(file_path)
 
-                # Open PDF file
+                progress.setValue(100)
+                QApplication.processEvents()
+
+                print(f"✅ PDF saved successfully")
+
+                QMessageBox.information(
+                    self,
+                    "✅ Success",
+                    f"PDF report saved successfully!\n\n"
+                    f"File: {os.path.basename(file_path)}\n"
+                    f"Location: {os.path.dirname(file_path)}"
+                )
+
+                # Try to open the PDF
                 self.open_pdf_file(file_path)
 
             except Exception as e:
+                print(f"❌ Error saving PDF: {e}")
+                import traceback
+                traceback.print_exc()
                 QMessageBox.critical(
                     self,
-                    "❌ Save Error",
-                    f"Failed to save PDF file."
+                    "Save Error",
+                    f"Failed to save PDF file.\n\nError: {str(e)}"
                 )
 
-            progress_dialog.close()
+            progress.close()
+            print("=== PDF EXPORT COMPLETE ===\n")
 
         except Exception as e:
+            print(f"❌ Unexpected error in export_pdf_report: {e}")
+            import traceback
+            traceback.print_exc()
             QMessageBox.critical(
                 self,
-                "❌ Export Error",
-                f"Failed to generate PDF report."
+                "Error",
+                f"An unexpected error occurred.\n\nError: {str(e)}"
             )
 
     def open_pdf_file(self, file_path):
@@ -2344,69 +3041,211 @@ class ReportsPage(QWidget):
         self.kpi_labels[title] = lbl_val
         return card
 
-    def update_financial_summary(self, monthly_sales, additional_data=None):
+    """
+    Fix for Reports Page KPI Cards - Complete Update Method
+    Replace update_financial_summary in view_system.py ReportsPage class
+    """
+
+    def update_financial_summary(self, monthly_sales, analytics_data):
         """
-        Update financial summary display
+        Update financial summary display - COMPLETE FIX with all KPIs
 
         Args:
             monthly_sales: Monthly sales amount
-            additional_data: Additional analytics data
+            analytics_data: Dictionary containing analytics data
         """
-        if additional_data is None:
-            additional_data = {}
+        print(f"\n=== ReportsPage.update_financial_summary ===")
+        print(f"Monthly sales: ₱{monthly_sales:,.2f}")
+        print(f"Analytics data keys: {analytics_data.keys() if analytics_data else 'None'}")
 
-        projected = additional_data.get('projected_sales', 0.0)
-        avg_basket = additional_data.get('avg_basket', 0.0)
-        top_cat = additional_data.get('top_category', "N/A")
-        daily_sales = additional_data.get('daily_sales', 0.0)
-        yearly_sales = additional_data.get('yearly_sales', 0.0)
-        category_data = additional_data.get('category_data', {})
+        try:
+            # Extract data from analytics_data
+            if analytics_data and isinstance(analytics_data, dict):
+                top_products = analytics_data.get('top_products', [])
+                category_data = analytics_data.get('category_data', {})
+                transaction_count = analytics_data.get('transaction_count', 0)
+            else:
+                top_products = []
+                category_data = {}
+                transaction_count = 0
 
-        # Update KPI cards
-        if "Monthly Revenue" in self.kpi_labels:
-            self.kpi_labels["Monthly Revenue"].setText(f"₱ {monthly_sales:,.2f}")
-        if "Projected Sales" in self.kpi_labels:
-            self.kpi_labels["Projected Sales"].setText(f"₱ {projected:,.2f}")
-        if "Avg. Basket" in self.kpi_labels:
-            self.kpi_labels["Avg. Basket"].setText(f"₱ {avg_basket:,.2f}")
-        if "Top Category" in self.kpi_labels:
-            self.kpi_labels["Top Category"].setText(str(top_cat))
+            print(f"Top products: {len(top_products)}")
+            print(f"Categories: {len(category_data)}")
+            print(f"Transactions: {transaction_count}")
 
-        # Update goal progress
-        daily_target = 2000
-        daily_pct = int((daily_sales / daily_target) * 100) if daily_target > 0 else 0
-        self.lbl_daily_pct.setText(f"{min(100, daily_pct)}%")
-        self.daily_prog.setValue(min(100, daily_pct))
-        self.lbl_daily_value.setText(f"₱ {daily_sales:,.2f}")
+            # =====================================================
+            # CALCULATE ALL METRICS
+            # =====================================================
 
-        monthly_target = 50000
-        monthly_pct = int((monthly_sales / monthly_target) * 100) if monthly_target > 0 else 0
-        self.lbl_monthly_pct.setText(f"{min(100, monthly_pct)}%")
-        self.monthly_prog.setValue(min(100, monthly_pct))
-        self.lbl_monthly_value.setText(f"₱ {monthly_sales:,.2f}")
+            # 1. Monthly Revenue (actual vs target)
+            monthly_target = 50000  # Target: ₱50,000/month
+            monthly_actual = monthly_sales
+            monthly_progress = (monthly_actual / monthly_target * 100) if monthly_target > 0 else 0
+            monthly_status = f"{monthly_progress:.0f}% of target"
 
-        yearly_target = 600000
-        yearly_pct = int((yearly_sales / yearly_target) * 100) if yearly_target > 0 else 0
-        self.lbl_yearly_pct.setText(f"{min(100, yearly_pct)}%")
-        self.yearly_prog.setValue(min(100, yearly_pct))
-        self.lbl_yearly_value.setText(f"₱ {yearly_sales:,.2f}")
+            # 2. Projected Sales (end of month estimate)
+            from datetime import datetime
+            today = datetime.now()
+            days_in_month = (today.replace(month=today.month % 12 + 1, day=1) -
+                             today.replace(day=1)).days if today.month < 12 else 31
+            day_of_month = today.day
+            days_remaining = days_in_month - day_of_month
 
-        # Update progress bar colors
-        daily_color = self.get_progress_color(daily_pct)
-        self.update_progress_bar_style(self.daily_prog, daily_color)
+            # Calculate daily average and project
+            daily_avg = monthly_actual / day_of_month if day_of_month > 0 else 0
+            projected_sales = monthly_actual + (daily_avg * days_remaining)
+            projected_status = f"Based on {day_of_month} days"
 
-        monthly_color = self.get_progress_color(monthly_pct)
-        self.update_progress_bar_style(self.monthly_prog, monthly_color)
+            # 3. Average Basket (per customer/transaction)
+            avg_basket = monthly_actual / transaction_count if transaction_count > 0 else 0
+            avg_basket_status = f"{transaction_count} transactions"
 
-        yearly_color = self.get_progress_color(yearly_pct)
-        self.update_progress_bar_style(self.yearly_prog, yearly_color)
+            # 4. Top Category
+            top_category = "---"
+            top_category_status = "No sales"
+            if category_data:
+                # Find category with highest revenue
+                sorted_categories = sorted(
+                    category_data.items(),
+                    key=lambda x: x[1].get('revenue', 0),
+                    reverse=True
+                )
+                if sorted_categories:
+                    top_category = sorted_categories[0][0]
+                    top_revenue = sorted_categories[0][1].get('revenue', 0)
+                    top_category_status = f"₱{top_revenue:,.0f} revenue"
 
-        # Update goal status message
-        self.update_goal_status_message(daily_pct, monthly_pct, yearly_pct)
+            print(f"\nCalculated KPIs:")
+            print(f"  Monthly: ₱{monthly_actual:,.2f} ({monthly_progress:.0f}% of target)")
+            print(f"  Projected: ₱{projected_sales:,.2f}")
+            print(f"  Avg Basket: ₱{avg_basket:,.2f} ({transaction_count} txns)")
+            print(f"  Top Category: {top_category}")
 
-        # Update category performance
-        if category_data:
-            self.update_category_performance(category_data)
+            # =====================================================
+            # UPDATE KPI CARDS
+            # =====================================================
+
+            if "Monthly Revenue" in self.kpi_labels:
+                self.kpi_labels["Monthly Revenue"].setText(f"₱ {monthly_actual:,.2f}")
+                # Find and update the subtitle label in the same card
+                card = self.kpi_labels["Monthly Revenue"].parent()
+                for child in card.findChildren(QLabel):
+                    if "Actual vs Target" in child.text() or "of target" in child.text():
+                        child.setText(monthly_status)
+                        break
+                print(f"  ✓ Monthly Revenue updated")
+
+            if "Projected Sales" in self.kpi_labels:
+                self.kpi_labels["Projected Sales"].setText(f"₱ {projected_sales:,.2f}")
+                card = self.kpi_labels["Projected Sales"].parent()
+                for child in card.findChildren(QLabel):
+                    if "End of Month" in child.text() or "Based on" in child.text():
+                        child.setText(projected_status)
+                        break
+                print(f"  ✓ Projected Sales updated")
+
+            if "Avg. Basket" in self.kpi_labels:
+                self.kpi_labels["Avg. Basket"].setText(f"₱ {avg_basket:,.2f}")
+                card = self.kpi_labels["Avg. Basket"].parent()
+                for child in card.findChildren(QLabel):
+                    if "Per Customer" in child.text() or "transactions" in child.text():
+                        child.setText(avg_basket_status)
+                        break
+                print(f"  ✓ Avg Basket updated")
+
+            if "Top Category" in self.kpi_labels:
+                self.kpi_labels["Top Category"].setText(str(top_category))
+                card = self.kpi_labels["Top Category"].parent()
+                for child in card.findChildren(QLabel):
+                    if "Best Performer" in child.text() or "revenue" in child.text():
+                        child.setText(top_category_status)
+                        break
+                print(f"  ✓ Top Category updated: {top_category}")
+
+            # =====================================================
+            # UPDATE GOAL PROGRESS BARS
+            # =====================================================
+
+            # Daily goal (₱2,000 target)
+            daily_target = 2000
+            daily_actual = daily_avg
+            daily_pct = int((daily_actual / daily_target) * 100) if daily_target > 0 else 0
+
+            self.lbl_daily_pct.setText(f"{min(100, daily_pct)}%")
+            self.daily_prog.setValue(min(100, daily_pct))
+            self.lbl_daily_value.setText(f"₱ {daily_actual:,.2f}")
+
+            # Update progress bar color
+            daily_color = self.get_progress_color(daily_pct)
+            self.update_progress_bar_style(self.daily_prog, daily_color)
+            print(f"  ✓ Daily goal: {daily_pct}% (₱{daily_actual:,.2f}/₱{daily_target:,.2f})")
+
+            # Monthly goal (₱50,000 target)
+            monthly_pct = int((monthly_actual / monthly_target) * 100) if monthly_target > 0 else 0
+
+            self.lbl_monthly_pct.setText(f"{min(100, monthly_pct)}%")
+            self.monthly_prog.setValue(min(100, monthly_pct))
+            self.lbl_monthly_value.setText(f"₱ {monthly_actual:,.2f}")
+
+            monthly_color = self.get_progress_color(monthly_pct)
+            self.update_progress_bar_style(self.monthly_prog, monthly_color)
+            print(f"  ✓ Monthly goal: {monthly_pct}% (₱{monthly_actual:,.2f}/₱{monthly_target:,.2f})")
+
+            # Yearly goal (₱600,000 target)
+            yearly_target = 600000
+            yearly_actual = monthly_actual * 12  # Simple projection
+            yearly_pct = int((yearly_actual / yearly_target) * 100) if yearly_target > 0 else 0
+
+            self.lbl_yearly_pct.setText(f"{min(100, yearly_pct)}%")
+            self.yearly_prog.setValue(min(100, yearly_pct))
+            self.lbl_yearly_value.setText(f"₱ {yearly_actual:,.2f}")
+
+            yearly_color = self.get_progress_color(yearly_pct)
+            self.update_progress_bar_style(self.yearly_prog, yearly_color)
+            print(f"  ✓ Yearly goal: {yearly_pct}% (₱{yearly_actual:,.2f}/₱{yearly_target:,.2f})")
+
+            # Update goal status message
+            self.update_goal_status_message(daily_pct, monthly_pct, yearly_pct)
+
+            # =====================================================
+            # UPDATE CATEGORY PERFORMANCE
+            # =====================================================
+
+            if category_data:
+                self.update_category_performance(category_data)
+                print(f"  ✓ Category performance updated: {len(category_data)} categories")
+
+            # =====================================================
+            # UPDATE BAR CHART AND TABLE
+            # =====================================================
+
+            if top_products:
+                # Prepare chart data
+                chart_data = []
+                for product in top_products[:5]:  # Top 5 products
+                    if isinstance(product, dict):
+                        name = product.get('name', 'Unknown')
+                        revenue = product.get('revenue', 0)
+                        chart_data.append((name, revenue))
+                    elif isinstance(product, (list, tuple)) and len(product) >= 2:
+                        chart_data.append((str(product[0]), float(product[1])))
+
+                if chart_data:
+                    self.update_bar_graph_with_prices(chart_data)
+                    print(f"  ✓ Bar chart updated with {len(chart_data)} products")
+
+            # Force GUI update
+            self.update()
+            self.repaint()
+            QApplication.processEvents()
+
+            print("✓ Reports page updated successfully\n")
+
+        except Exception as e:
+            print(f"✗ Error updating reports page: {e}")
+            import traceback
+            traceback.print_exc()
+
 
     def get_progress_color(self, percentage):
         """
@@ -2476,56 +3315,128 @@ class ReportsPage(QWidget):
 
     def update_bar_graph_with_prices(self, top_items):
         """
-        Update bar graph with product data
+        Update bar graph with product data - FIXED VERSION
 
         Args:
-            top_items: List of top selling products
+            top_items: List of (name, revenue) tuples or dicts
         """
-        clean_data = []
+        print(f"\n=== UPDATING BAR GRAPH ===")
+        print(f"Raw data received: {top_items}")
 
-        if top_items:
-            for item in top_items[:5]:
-                try:
-                    if len(item) == 3:
-                        name, qty, price = item
-                        clean_data.append((str(name), int(qty), float(price)))
-                    else:
+        try:
+            clean_data = []
+
+            if top_items:
+                for item in top_items[:5]:  # Show top 5
+                    try:
+                        if isinstance(item, (list, tuple)):
+                            if len(item) == 2:
+                                name, revenue = item
+                                clean_data.append((str(name), float(revenue)))
+                            elif len(item) == 3:
+                                name, qty, revenue = item
+                                clean_data.append((str(name), float(revenue)))
+                        elif isinstance(item, dict):
+                            name = item.get('name', 'Unknown')
+                            revenue = item.get('revenue', 0)
+                            quantity_sold = item.get('quantity_sold', 0)
+                            clean_data.append((str(name), float(revenue), int(quantity_sold)))
+                    except Exception as e:
+                        print(f"  Skipping invalid item: {item}, error: {e}")
                         continue
-                except Exception as e:
-                    continue
 
-        # Update chart and table
-        chart_data = [(name, qty) for name, qty, price in clean_data]
-        self.bar_chart.set_data(chart_data)
-        self.update_table_data(clean_data)
+            print(f"Clean data for chart: {clean_data}")
+
+            # Update chart with just name and revenue for visualization
+            if clean_data:
+                chart_data = []
+                for item in clean_data:
+                    if len(item) == 2:
+                        name, revenue = item
+                        chart_data.append((name, revenue))
+                    elif len(item) == 3:
+                        name, revenue, qty = item
+                        chart_data.append((name, revenue))
+
+                if chart_data:
+                    self.bar_chart.set_data(chart_data)
+                    print(f"  Bar chart set with {len(chart_data)} items")
+
+                    # Update the table with detailed information
+                    table_data = []
+                    for item in clean_data:
+                        if len(item) == 2:
+                            name, revenue = item
+                            table_data.append([name, "In Stock", f"₱ {revenue:,.2f}", "N/A"])
+                        elif len(item) == 3:
+                            name, revenue, qty = item
+                            table_data.append([name, "In Stock", f"₱ {revenue:,.2f}", str(qty)])
+
+                    self.update_table_data(table_data)
+                    print(f"  Table updated with {len(table_data)} items")
+            else:
+                print("  No valid data for bar chart")
+                # Clear the table
+                self.table.setRowCount(0)
+
+        except Exception as e:
+            print(f"Error updating bar graph: {e}")
+            import traceback
+            traceback.print_exc()
 
     def update_table_data(self, data):
         """
-        Update performance table
+        Update performance table - FIXED VERSION
 
         Args:
-            data: Product performance data
+            data: List of lists containing [name, status, price, sold]
         """
-        self.table.setRowCount(len(data))
+        print(f"\n=== UPDATING PERFORMANCE TABLE ===")
+        print(f"Table data received: {data}")
 
-        for i, item in enumerate(data):
-            try:
-                if len(item) == 3:
-                    name, qty, price = item
-                elif len(item) == 2:
-                    name, qty = item
-                    price = 0.0
-                else:
+        try:
+            self.table.setRowCount(len(data))
+
+            for i, row_data in enumerate(data):
+                try:
+                    if len(row_data) >= 4:
+                        name, status, price, sold = row_data[:4]
+
+                        # Name
+                        name_item = QTableWidgetItem(str(name))
+                        self.table.setItem(i, 0, name_item)
+
+                        # Status
+                        status_item = QTableWidgetItem(str(status))
+                        if status == "In Stock":
+                            status_item.setForeground(QColor("#10B981"))  # Green
+                        elif status == "Low Stock":
+                            status_item.setForeground(QColor("#F59E0B"))  # Yellow
+                        elif status == "Out of Stock":
+                            status_item.setForeground(QColor("#EF4444"))  # Red
+                        self.table.setItem(i, 1, status_item)
+
+                        # Price
+                        price_item = QTableWidgetItem(str(price))
+                        self.table.setItem(i, 2, price_item)
+
+                        # Sold
+                        sold_item = QTableWidgetItem(str(sold))
+                        self.table.setItem(i, 3, sold_item)
+
+                        print(f"  Row {i}: {name} - {status} - {price} - {sold}")
+
+                except Exception as e:
+                    print(f"  Error processing row {i}: {row_data}, error: {e}")
                     continue
 
-                self.table.setItem(i, 0, QTableWidgetItem(str(name)))
-                status = QTableWidgetItem("In Stock")
-                status.setForeground(QColor(COMPLEMENTARY_COLORS['dark']))
-                self.table.setItem(i, 1, status)
-                self.table.setItem(i, 2, QTableWidgetItem(f"₱ {price:.2f}"))
-                self.table.setItem(i, 3, QTableWidgetItem(str(qty)))
-            except Exception:
-                continue
+            self.table.viewport().update()
+            print(f"✓ Performance table updated with {len(data)} rows")
+
+        except Exception as e:
+            print(f"✗ Error updating table: {e}")
+            import traceback
+            traceback.print_exc()
 
     def update_category_performance(self, category_data):
         """
@@ -2752,7 +3663,7 @@ class MainSystemView(QWidget):
         # Sidebar button style
         btn_style = f"""
             QPushButton {{ 
-                background-color: #87A9FF;
+                background-color: #F9DB00;
                 border: none; 
                 border-bottom: 1px solid #6B8FE0;
                 font-family: {FONT_FAMILY};

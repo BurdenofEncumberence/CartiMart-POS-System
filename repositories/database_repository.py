@@ -1,59 +1,35 @@
+"""
+Database Repository - Data Access Layer for POS System
+Handles database operations, not business logic
+"""
+
 import bcrypt
 import mysql.connector
 from mysql.connector import errorcode
-# In Model/model.py, add this import at the top
-# In Model/model.py - UPDATED IMPORT SECTION:
-
 import os
 import sys
 
-# DEBUG: Print current directory and check for file
+# PDF Import Section (keep your original imports)
 current_dir = os.path.dirname(os.path.abspath(__file__))
 print(f"\n=== DEBUG: PDF Import Debug ===")
 print(f"Current directory: {current_dir}")
-print(f"Looking for pdf_report_generator.py in: {current_dir}")
 
-# List all files in current directory
-print(f"Files in directory:")
-for f in os.listdir(current_dir):
-    if 'pdf' in f.lower():
-        print(f"  - {f}")
-
-# Add current directory to Python path if not already
 if current_dir not in sys.path:
     sys.path.insert(0, current_dir)
-    print(f"Added {current_dir} to sys.path")
 
 try:
-    # Try absolute import
     import pdf_report_generator
 
-    print(f"✓ Successfully imported pdf_report_generator module")
-
-    # Get the functions from the module
     generate_daily_report_pdf = pdf_report_generator.generate_daily_report_pdf
     generate_monthly_report_pdf = pdf_report_generator.generate_monthly_report_pdf
     generate_yearly_report_pdf = pdf_report_generator.generate_yearly_report_pdf
-
     PDF_REPORT_AVAILABLE = True
     print("✓ PDF report generator functions loaded successfully")
-
 except ImportError as e:
     PDF_REPORT_AVAILABLE = False
     print(f"✗ Failed to import PDF generator: {e}")
-    print(f"Full error: {e.__class__.__name__}: {e}")
-
-    # Check if the file exists
-    pdf_file = os.path.join(current_dir, "pdf_report_generator.py")
-    if os.path.exists(pdf_file):
-        print(f"✓ File exists at: {pdf_file}")
-        print(f"File size: {os.path.getsize(pdf_file)} bytes")
-    else:
-        print(f"✗ File DOES NOT exist at: {pdf_file}")
-        print("Please make sure pdf_report_generator.py is in the same directory as model.py")
 
 
-    # Create dummy functions
     def generate_daily_report_pdf(model, date):
         raise ImportError(f"PDF reports unavailable: {e}")
 
@@ -65,24 +41,15 @@ except ImportError as e:
     def generate_yearly_report_pdf(model, year):
         raise ImportError(f"PDF reports unavailable: {e}")
 
-except Exception as e:
-    PDF_REPORT_AVAILABLE = False
-    print(f"✗ Unexpected error importing PDF generator: {e}")
 
 
-    # Create dummy functions
-    def generate_daily_report_pdf(model, date):
-        raise ImportError(f"PDF reports unavailable: {e}")
 
+class DatabaseRepository:
+    """
+    Repository for database operations.
+    Handles data persistence, not business logic.
+    """
 
-    def generate_monthly_report_pdf(model, year, month):
-        raise ImportError(f"PDF reports unavailable: {e}")
-
-
-    def generate_yearly_report_pdf(model, year):
-        raise ImportError(f"PDF reports unavailable: {e}")
-
-class TodoModel:
     def __init__(self):
         self.db_config = {
             "host": "localhost",
@@ -93,10 +60,8 @@ class TodoModel:
         self.conn = None
         self.cursor = None
 
-        # First initialize database
+        # Initialize database
         self.initialize_database()
-
-        # Then connect and setup tables
         self.connect_db()
         self.setup_tables()
 
@@ -106,14 +71,12 @@ class TodoModel:
     def initialize_database(self):
         """Create database and basic structure if needed"""
         try:
-            # First connect without database to check/create it
             temp_config = self.db_config.copy()
             temp_config.pop('database', None)
 
             conn = mysql.connector.connect(**temp_config)
             cursor = conn.cursor()
 
-            # Create database if it doesn't exist
             cursor.execute(f"CREATE DATABASE IF NOT EXISTS {self.db_config['database']} "
                            f"CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
             print(f"✓ Database '{self.db_config['database']}' ready")
@@ -129,10 +92,8 @@ class TodoModel:
                 print(f"❌ Database initialization error: {err}")
             return False
 
-    # ==================================================
-    # DATABASE CONNECTION
-    # ==================================================
     def connect_db(self):
+        """Connect to database"""
         try:
             self.conn = mysql.connector.connect(**self.db_config)
             self.cursor = self.conn.cursor()
@@ -145,7 +106,7 @@ class TodoModel:
     def setup_tables(self):
         """Create all required tables if they don't exist"""
         try:
-            # Create users table FIRST (needed for foreign keys)
+            # Create users table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -172,7 +133,7 @@ class TodoModel:
             """)
             print("✓ Products table created/verified")
 
-            # Create sales table (with all columns)
+            # Create sales table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS sales (
                     sale_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -188,7 +149,7 @@ class TodoModel:
             """)
             print("✓ Sales table created/verified")
 
-            # Create sale_items table (with all columns)
+            # Create sale_items table
             self.cursor.execute("""
                 CREATE TABLE IF NOT EXISTS sale_items (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -220,7 +181,7 @@ class TodoModel:
             """)
             print("✓ Transactions table created/verified")
 
-            # Add foreign keys AFTER all tables exist
+            # Add foreign keys
             self.add_foreign_keys()
 
             # Ensure users exist
@@ -236,9 +197,8 @@ class TodoModel:
             return False
 
     def add_foreign_keys(self):
-        """Add foreign key constraints after tables are created"""
+        """Add foreign key constraints"""
         try:
-            # Check and add foreign key for sale_items.sale_id
             self.cursor.execute("""
                 SELECT CONSTRAINT_NAME 
                 FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE 
@@ -258,29 +218,8 @@ class TodoModel:
         except Exception as e:
             print(f"Note: Could not add foreign key (may already exist): {e}")
 
-    def add_missing_columns(self):
-        """Add missing columns to existing tables - now safe because tables exist"""
-        columns_to_add = [
-            ("sales", "cash_received", "DECIMAL(10,2) DEFAULT 0"),
-            ("sales", "change_amount", "DECIMAL(10,2) DEFAULT 0"),
-            ("sales", "user_id", "INT DEFAULT NULL"),
-            ("sale_items", "product_id", "INT DEFAULT NULL"),
-            ("sale_items", "unit_price", "DECIMAL(10,2) DEFAULT 0"),
-            ("sale_items", "subtotal", "DECIMAL(10,2) DEFAULT 0"),
-        ]
-
-        for table, column, definition in columns_to_add:
-            try:
-                self.cursor.execute(f"SHOW COLUMNS FROM {table} LIKE '{column}'")
-                if not self.cursor.fetchone():
-                    self.cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
-                    print(f"✓ Added column: {table}.{column}")
-            except Exception as e:
-                # Table might not exist yet, that's OK - will be created in setup_tables
-                pass
-
     def seed_users(self):
-        """Ensure default users exist with HASHED passwords"""
+        """Ensure default users exist"""
         users = [
             ("Owner", "Noredefense", "Owner"),
             ("Cashier", "Noredefense1", "Cashier")
@@ -290,10 +229,7 @@ class TodoModel:
             try:
                 self.cursor.execute("SELECT username FROM users WHERE username=%s", (username,))
                 if not self.cursor.fetchone():
-                    # 1. Hash the password
                     hashed_pw = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-
-                    # 2. Store the hashed password (decode to string for database storage)
                     self.cursor.execute(
                         "INSERT INTO users (username, password, role) VALUES (%s, %s, %s)",
                         (username, hashed_pw.decode('utf-8'), role)
@@ -303,12 +239,11 @@ class TodoModel:
                 print(f"Note seeding user {username}: {e}")
 
     # ==================================================
-    # USERS - CRUD
+    # USER REPOSITORY METHODS
     # ==================================================
     def get_user_by_credentials(self, username, password):
         """Get user by username and verify password hash"""
         try:
-            # 1. Get user by username only (fetch stored password hash)
             self.cursor.execute(
                 "SELECT user_id, username, password, role FROM users WHERE username=%s",
                 (username,)
@@ -317,18 +252,37 @@ class TodoModel:
 
             if user_data:
                 db_id, db_user, db_pass_hash, db_role = user_data
-
-                # 2. Verify password using bcrypt
                 if bcrypt.checkpw(password.encode('utf-8'), db_pass_hash.encode('utf-8')):
-                    return (db_id, db_user, db_role)  # Return only what main.py expects
+                    return (db_id, db_user, db_role)
 
             return None
         except Exception as e:
             print(f"Database error getting user: {e}")
             return None
 
+    def get_user_by_id(self, user_id):
+        """Get user by ID"""
+        try:
+            self.cursor.execute(
+                "SELECT user_id, username, role FROM users WHERE user_id = %s",
+                (user_id,)
+            )
+            return self.cursor.fetchone()
+        except Exception as e:
+            print(f"Database error getting user by ID: {e}")
+            return None
+
+    def get_all_users(self):
+        """Get all users"""
+        try:
+            self.cursor.execute("SELECT user_id, username, role, created_at FROM users")
+            return self.cursor.fetchall()
+        except Exception as e:
+            print(f"Database error getting users: {e}")
+            return []
+
     # ==================================================
-    # PRODUCTS - CRUD
+    # PRODUCT REPOSITORY METHODS
     # ==================================================
     def get_all_products(self):
         """Get all products"""
@@ -363,8 +317,8 @@ class TodoModel:
             print(f"Database error getting product by name: {e}")
             return None
 
-    def add_product(self, name, category, price, stock, expiry=None):
-        """Add new product"""
+    def save_product(self, name, category, price, stock, expiry=None):
+        """Save new product"""
         try:
             self.cursor.execute(
                 """INSERT INTO products (name, category, price, stock, expiry_date) 
@@ -374,12 +328,12 @@ class TodoModel:
             self.conn.commit()
             return self.cursor.lastrowid
         except Exception as e:
-            print(f"Database error adding product: {e}")
+            print(f"Database error saving product: {e}")
             self.conn.rollback()
             return None
 
     def update_product(self, product_id, name, category, price, stock, expiry=None):
-        """Update product"""
+        """Update existing product"""
         try:
             self.cursor.execute(
                 """UPDATE products 
@@ -443,10 +397,10 @@ class TodoModel:
             return []
 
     # ==================================================
-    # SALES - CRUD
+    # SALE REPOSITORY METHODS
     # ==================================================
-    def record_sale(self, transaction_id, cart_items, total_amount, cash_received, change_amount, user_id=None):
-        """Record a sale transaction"""
+    def save_sale(self, transaction_id, cart_items, total_amount, cash_received, change_amount, user_id=None):
+        """Save sale transaction"""
         try:
             self.cursor.execute("START TRANSACTION")
 
@@ -485,11 +439,11 @@ class TodoModel:
             return sale_id
         except Exception as e:
             self.conn.rollback()
-            print(f"Database error recording sale: {e}")
+            print(f"Database error saving sale: {e}")
             return None
 
     def get_sales_by_date_range(self, start_date, end_date):
-        """Get sales within date range with item details"""
+        """Get sales within date range"""
         try:
             self.cursor.execute("""
                 SELECT 
@@ -532,7 +486,7 @@ class TodoModel:
             return []
 
     # ==================================================
-    # RAW DATA FETCHING (NO BUSINESS LOGIC)
+    # RAW DATA FETCHING METHODS (For Reports)
     # ==================================================
     def get_raw_sales_by_date(self, date):
         """Get raw sales data for specific date"""
@@ -590,7 +544,7 @@ class TodoModel:
             return []
 
     def get_raw_top_selling_products(self, limit=10, start_date=None, end_date=None):
-        """Get raw top_selling products data"""
+        """Get raw top selling products data"""
         try:
             if start_date and end_date:
                 self.cursor.execute("""
@@ -666,67 +620,73 @@ class TodoModel:
             print(f"Database error getting inventory value: {e}")
             return []
 
-        # In Model/model.py inside TodoModel class
-
     def get_sales_report(self, mode="Daily"):
         """Fetch sales data grouped by period"""
         try:
-            query = ""
             if mode == "Daily":
-                # Group by YYYY-MM-DD
                 query = """
-                        SELECT DATE_FORMAT(date_time, '%Y-%m-%d') as period, 
-                               COUNT(*) as total_txns, 
-                               SUM(total_amount) as total_sales
-                        FROM transactions 
-                        GROUP BY period 
-                        ORDER BY period DESC
-                    """
+                    SELECT DATE_FORMAT(date_time, '%Y-%m-%d') as period, 
+                           COUNT(*) as total_txns, 
+                           SUM(total_amount) as total_sales
+                    FROM transactions 
+                    GROUP BY period 
+                    ORDER BY period DESC
+                """
             elif mode == "Monthly":
-                # Group by YYYY-MM
                 query = """
-                        SELECT DATE_FORMAT(date_time, '%Y-%m') as period, 
-                               COUNT(*) as total_txns, 
-                               SUM(total_amount) as total_sales
-                        FROM transactions 
-                        GROUP BY period 
-                        ORDER BY period DESC
-                    """
+                    SELECT DATE_FORMAT(date_time, '%Y-%m') as period, 
+                           COUNT(*) as total_txns, 
+                           SUM(total_amount) as total_sales
+                    FROM transactions 
+                    GROUP BY period 
+                    ORDER BY period DESC
+                """
             elif mode == "Yearly":
-                # Group by YYYY
                 query = """
-                        SELECT DATE_FORMAT(date_time, '%Y') as period, 
-                               COUNT(*) as total_txns, 
-                               SUM(total_amount) as total_sales
-                        FROM transactions 
-                        GROUP BY period 
-                        ORDER BY period DESC
-                    """
+                    SELECT DATE_FORMAT(date_time, '%Y') as period, 
+                           COUNT(*) as total_txns, 
+                           SUM(total_amount) as total_sales
+                    FROM transactions 
+                    GROUP BY period 
+                    ORDER BY period DESC
+                """
 
             return self.execute_query(query)
         except Exception as e:
             print(f"Error generating report: {e}")
             return []
 
+    # ==================================================
+    # PDF REPORT METHODS (Delegates to PDF service)
+    # ==================================================
     def generate_daily_report_pdf(self, date):
         """Generate daily PDF report"""
         if not PDF_REPORT_AVAILABLE:
             raise ImportError("PDF report generator not available. Install fpdf and matplotlib.")
         return generate_daily_report_pdf(self, date)
 
-    def generate_monthly_report_pdf(self, year, month):
-        """Generate monthly PDF report"""
+    def generate_monthly_report_pdf(self, year_month_str):
+        '''Generate monthly PDF report from year-month string (YYYY-MM)'''
         if not PDF_REPORT_AVAILABLE:
-            raise ImportError("PDF report generator not available. Install fpdf and matplotlib.")
-        return generate_monthly_report_pdf(self, year, month)
+            raise ImportError("PDF report generator not available.")
+        return generate_monthly_report_pdf(self, year_month_str)
 
     def generate_yearly_report_pdf(self, year):
         """Generate yearly PDF report"""
         if not PDF_REPORT_AVAILABLE:
             raise ImportError("PDF report generator not available. Install fpdf and matplotlib.")
         return generate_yearly_report_pdf(self, year)
+
+    def generate_yearly_report_pdf_with_range(self, year, start_date, end_date):
+        if not PDF_REPORT_AVAILABLE:
+            raise ImportError("PDF report generator not available.")
+
+        from pdf_report_generator import ReportGenerator
+        return ReportGenerator.generate_yearly_report_pdf_with_range(
+            self, year, start_date, end_date
+        )
     # ==================================================
-    # UTILITY
+    # UTILITY METHODS
     # ==================================================
     def execute_query(self, query, params=None):
         """Execute a raw SQL query"""
@@ -760,17 +720,17 @@ class TodoModel:
 # Quick test if run directly
 if __name__ == "__main__":
     print("Testing database connection...")
-    model = TodoModel()
+    repo = DatabaseRepository()
 
     # Test if tables were created
-    model.cursor.execute("SHOW TABLES")
-    tables = model.cursor.fetchall()
+    repo.cursor.execute("SHOW TABLES")
+    tables = repo.cursor.fetchall()
     print(f"Tables in database: {tables}")
 
     # Test if users exist
-    model.cursor.execute("SELECT COUNT(*) FROM users")
-    user_count = model.cursor.fetchone()[0]
+    repo.cursor.execute("SELECT COUNT(*) FROM users")
+    user_count = repo.cursor.fetchone()[0]
     print(f"Number of users: {user_count}")
 
-    model.close()
+    repo.close()
     print("Test completed!")

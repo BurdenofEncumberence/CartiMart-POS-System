@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QLineEdit,
-                             QPushButton, QMessageBox)
+                             QPushButton, QMessageBox, QHBoxLayout, QCheckBox)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont, QPixmap, QIcon
 import os
@@ -72,9 +72,42 @@ class LoginView(QWidget):
         self.pass_input.setStyleSheet(input_style)
         self.layout.addWidget(self.pass_input)
 
+        checkbox_layout = QHBoxLayout()
+        checkbox_layout.setContentsMargins(0, 0, 0, 0)
+
+        self.show_password_checkbox = QCheckBox("Show Password")
+        self.show_password_checkbox.setStyleSheet(f"""
+            QCheckBox {{
+                color: #172C49;
+                font-size: 12px;
+                font-weight: bold;
+                font-family: {FONT_FAMILY};
+                spacing: 8px;
+            }}
+            QCheckBox::indicator {{
+                width: 13px;
+                height: 13px;
+                border: 2px solid #172C49;
+                border-radius: 3px;
+                background-color: white;
+            }}
+            QCheckBox::indicator:checked {{
+                background-color: #172C49;
+                border: 2px solid #172C49 ;
+            }}
+        """)
+        self.show_password_checkbox.stateChanged.connect(self.toggle_password_visibility)
+
+        checkbox_layout.addWidget(self.show_password_checkbox)
+        checkbox_layout.addStretch()
+        self.layout.addLayout(checkbox_layout)
+
         # Login Button
         self.login_btn = QPushButton("Login")
         self.login_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.login_btn.setFixedHeight(55)
+        self.login_btn.setFixedWidth(150)
+
         self.login_btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: #FFF5F2;
@@ -83,6 +116,7 @@ class LoginView(QWidget):
                 padding: 12px;
                 font-size: 18px;
                 font-family: {FONT_FAMILY};
+                
             }}
             QPushButton:hover {{
                 background-color: #2C38A1; 
@@ -93,6 +127,7 @@ class LoginView(QWidget):
             }}
         """)
         self.layout.addWidget(self.login_btn)
+        self.layout.addWidget(self.login_btn, alignment=Qt.AlignmentFlag.AlignCenter)
 
     def set_window_icon(self):
         """Set the window icon for taskbar and top-left corner"""
@@ -120,6 +155,13 @@ class LoginView(QWidget):
                     self.setWindowIcon(window_icon)
             except Exception:
                 pass  # Silently fail if icon can't be loaded
+
+    def toggle_password_visibility(self, state):
+        """Toggle password visibility based on checkbox state"""
+        if state == Qt.CheckState.Checked.value:
+            self.pass_input.setEchoMode(QLineEdit.EchoMode.Normal)
+        else:
+            self.pass_input.setEchoMode(QLineEdit.EchoMode.Password)
 
     # GUI Helper Methods with Doppio One font
     def show_error(self, message):
