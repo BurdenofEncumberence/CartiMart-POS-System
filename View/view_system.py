@@ -32,7 +32,7 @@ COMPLEMENTARY_COLORS = {
     "warning": "#3E76C3",  # For warnings
     "danger": "#EF4444",  # For errors
     "light": "#F0F4FF",  # Light background
-    "dark": "#172C49"  # Dark text
+    "dark": "#000000"  # Changed to black for all text
 }
 
 # Font for the app
@@ -61,7 +61,7 @@ class ItemDetailsDialog(QDialog):
         # Set background color
         self.setStyleSheet(f"""
             background-color: white; 
-            color: black;
+            color: {COMPLEMENTARY_COLORS['dark']};
             font-family: {FONT_FAMILY};
         """)
 
@@ -181,13 +181,13 @@ class ExportReportDialog(QDialog):
                 font-family: {FONT_FAMILY};
             }}
             QLabel {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 font-family: {FONT_FAMILY};
                 background: transparent;
                 font-size: 13px;
             }}
             QComboBox {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: #FFFFFF;
                 border: 2px solid #D1D5DB;
                 border-radius: 6px;
@@ -207,12 +207,12 @@ class ExportReportDialog(QDialog):
                 image: none;
                 border-left: 5px solid transparent;
                 border-right: 5px solid transparent;
-                border-top: 6px solid #111827;
+                border-top: 6px solid {COMPLEMENTARY_COLORS['dark']};
                 width: 0;
                 height: 0;
             }}
             QComboBox QAbstractItemView {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: #FFFFFF;
                 selection-background-color: {COMPLEMENTARY_COLORS['primary']};
                 selection-color: #FFFFFF;
@@ -220,7 +220,7 @@ class ExportReportDialog(QDialog):
                 padding: 5px;
             }}
             QSpinBox {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: #FFFFFF;
                 border: 2px solid #D1D5DB;
                 border-radius: 6px;
@@ -233,7 +233,7 @@ class ExportReportDialog(QDialog):
                 border: 2px solid {COMPLEMENTARY_COLORS['primary']};
             }}
             QDateEdit {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: #FFFFFF;
                 border: 2px solid #D1D5DB;
                 border-radius: 6px;
@@ -253,7 +253,7 @@ class ExportReportDialog(QDialog):
                 image: none;
                 border-left: 5px solid transparent;
                 border-right: 5px solid transparent;
-                border-top: 6px solid #111827;
+                border-top: 6px solid {COMPLEMENTARY_COLORS['dark']};
                 width: 0;
                 height: 0;
             }}
@@ -261,23 +261,23 @@ class ExportReportDialog(QDialog):
                 background-color: white;
             }}
             QCalendarWidget QToolButton {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: white;
                 font-size: 12px;
                 font-weight: bold;
             }}
             QCalendarWidget QMenu {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: white;
             }}
             QCalendarWidget QSpinBox {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: white;
                 selection-background-color: {COMPLEMENTARY_COLORS['primary']};
                 selection-color: white;
             }}
             QCalendarWidget QAbstractItemView {{
-                color: #111827;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 background-color: white;
                 selection-background-color: {COMPLEMENTARY_COLORS['primary']};
                 selection-color: white;
@@ -300,7 +300,7 @@ class ExportReportDialog(QDialog):
         # Title at the top
         title = QLabel("📊 Generate PDF Report")
         title.setFont(QFont(FONT_FAMILY, 19, QFont.Weight.Bold))
-        title.setStyleSheet("color: #111827; padding-bottom: 10px; font-size: 19px;")
+        title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; padding-bottom: 10px; font-size: 19px;")
         layout.addWidget(title)
 
         # Line separator
@@ -312,7 +312,7 @@ class ExportReportDialog(QDialog):
 
         # Report type dropdown
         type_label = QLabel("Report Type:")
-        type_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        type_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         layout.addWidget(type_label)
 
         self.report_type_combo = QComboBox()
@@ -330,7 +330,7 @@ class ExportReportDialog(QDialog):
         date_frame_layout.setSpacing(10)
 
         date_label = QLabel("Select Date:")
-        date_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        date_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         date_frame_layout.addWidget(date_label)
 
         self.date_selector = QDateEdit()
@@ -350,7 +350,7 @@ class ExportReportDialog(QDialog):
         month_frame_layout.setSpacing(10)
 
         month_label = QLabel("Select Month:")
-        month_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        month_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         month_frame_layout.addWidget(month_label)
 
         self.month_combo = QComboBox()
@@ -364,7 +364,7 @@ class ExportReportDialog(QDialog):
         month_frame_layout.addSpacing(10)
 
         month_year_label = QLabel("Year:")
-        month_year_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        month_year_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         month_frame_layout.addWidget(month_year_label)
 
         self.month_year_spin = QSpinBox()
@@ -385,7 +385,7 @@ class ExportReportDialog(QDialog):
 
         # Year selection
         year_label = QLabel("Select Year:")
-        year_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        year_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         year_frame_layout.addWidget(year_label)
 
         self.year_spin = QSpinBox()
@@ -397,12 +397,12 @@ class ExportReportDialog(QDialog):
 
         # Date range section (optional)
         range_label = QLabel("📅 Date Range (Optional):")
-        range_label.setStyleSheet("color: #111827; font-weight: bold; font-size: 14px;")
+        range_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-weight: bold; font-size: 14px;")
         year_frame_layout.addWidget(range_label)
 
         # Start month
         start_label = QLabel("From Month:")
-        start_label.setStyleSheet("color: #374151; font-size: 12px;")
+        start_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 12px;")
         year_frame_layout.addWidget(start_label)
 
         self.start_month_combo = QComboBox()
@@ -417,7 +417,7 @@ class ExportReportDialog(QDialog):
 
         # End month
         end_label = QLabel("To Month:")
-        end_label.setStyleSheet("color: #374151; font-size: 12px;")
+        end_label.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 12px;")
         year_frame_layout.addWidget(end_label)
 
         self.end_month_combo = QComboBox()
@@ -432,8 +432,8 @@ class ExportReportDialog(QDialog):
 
         # Info label at bottom
         self.info_label = QLabel("📅 Select a date for the daily report")
-        self.info_label.setStyleSheet("""
-            color: #374151; 
+        self.info_label.setStyleSheet(f"""
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             font-style: italic;
             padding: 14px;
@@ -542,10 +542,10 @@ class DashboardCard(QFrame):
                 background-color: {color}; 
                 border-radius: 15px;
                 font-family: {FONT_FAMILY};
+                border: 2px solid transparent;
             }}
             DashboardCard:hover {{
                 border: 2px solid {COMPLEMENTARY_COLORS['primary']};
-                background-color: #2C38A1;  
             }}
         """)
         self.setFixedSize(180, 180)  # Fixed size card
@@ -558,7 +558,7 @@ class DashboardCard(QFrame):
         # Title label at top
         lbl_title = QLabel(title)
         lbl_title.setStyleSheet(f"""
-            color: #141313; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             font-weight: bold; 
             background-color: transparent;
@@ -572,7 +572,7 @@ class DashboardCard(QFrame):
         # Main value in the middle (big number)
         self.lbl_value = QLabel(value)
         self.lbl_value.setStyleSheet(f"""
-            color: #141313; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 24px; 
             font-weight: bold; 
             background-color: transparent;
@@ -668,7 +668,6 @@ class ProductCard(QFrame):
             }}
             ProductCard:hover {{
                 border: 2px solid {COMPLEMENTARY_COLORS['primary']};
-                background-color: #2C38A1;
             }}
         """)
 
@@ -705,7 +704,7 @@ class ProductCard(QFrame):
         lbl_name.setStyleSheet(f"""
             font-weight: bold; 
             font-size: 13px; 
-            color: #333; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             background-color: transparent; 
             border: none;
             font-family: {FONT_FAMILY};
@@ -767,7 +766,7 @@ class GradientProgressBar(QProgressBar):
                 border: 2px solid {COMPLEMENTARY_COLORS['dark']};
                 border-radius: 10px;
                 text-align: center;
-                color: #141313;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 font-weight: bold;
                 background-color: {COMPLEMENTARY_COLORS['light']};
                 font-family: {FONT_FAMILY};
@@ -837,7 +836,7 @@ class SimpleBarChart(QWidget):
 
         # Setup pens for drawing
         pen_grid = QPen(QColor("#E5E7EB"), 1, Qt.PenStyle.DashLine)  # Grid lines
-        pen_text = QPen(QColor("#6B7280"))  # Text color
+        pen_text = QPen(QColor(COMPLEMENTARY_COLORS['dark']))  # Text color
         painter.setFont(QFont(FONT_FAMILY))
 
         # Draw grid lines and y-axis labels
@@ -876,7 +875,7 @@ class SimpleBarChart(QWidget):
             painter.drawRoundedRect(rect, 4, 4)  # Rounded corners
 
             # Draw value above bar
-            painter.setPen(QColor("#111827"))
+            painter.setPen(QColor(COMPLEMENTARY_COLORS['dark']))
             painter.drawText(int(x_start - 5), int(y_start - 20), int(bar_width + 10), 20,
                              Qt.AlignmentFlag.AlignCenter, str(val))
 
@@ -1254,17 +1253,17 @@ class TransactionHistoryDialog(QDialog):
         # Title
         title = QLabel(f"Today's Transaction History")
         title.setFont(QFont(FONT_FAMILY, 16, QFont.Weight.Bold))
-        title.setStyleSheet("color: #2D3748; padding: 5px; border-bottom: 2px solid #E2E8F0;")
+        title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; padding: 5px; border-bottom: 2px solid #E2E8F0;")
         layout.addWidget(title)
 
         # Date label
         self.lbl_date = QLabel("")
-        self.lbl_date.setStyleSheet("color: #4A5568; font-size: 12px; margin-top: 10px;")
+        self.lbl_date.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 12px; margin-top: 10px;")
         layout.addWidget(self.lbl_date)
 
         # Summary label
         self.lbl_summary = QLabel("")
-        self.lbl_summary.setStyleSheet("color: #2D3748; font-size: 12px; margin-bottom: 10px;")
+        self.lbl_summary.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 12px; margin-bottom: 10px;")
         layout.addWidget(self.lbl_summary)
 
         # Scroll area for table
@@ -1305,7 +1304,7 @@ class TransactionHistoryDialog(QDialog):
         self.table.setStyleSheet(f"""
             QTableWidget {{
                 background-color: white;
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 border: 1px solid #e5e7eb;
                 border-radius: 8px;
                 gridline-color: #f3f4f6;
@@ -1313,7 +1312,7 @@ class TransactionHistoryDialog(QDialog):
             }}
             QHeaderView::section {{
                 background-color: {COMPLEMENTARY_COLORS['light']};
-                color: #141313;  
+                color: {COMPLEMENTARY_COLORS['dark']};  
                 font-weight: bold;
                 padding: 12px; 
                 border: none;
@@ -1326,7 +1325,7 @@ class TransactionHistoryDialog(QDialog):
             }}
             QTableWidget::item:selected {{
                 background-color: {COMPLEMENTARY_COLORS['primary']};
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
             }}
         """)
 
@@ -1349,7 +1348,7 @@ class TransactionHistoryDialog(QDialog):
         summary_layout = QHBoxLayout(summary_frame)
         self.lbl_total = QLabel("")
         self.lbl_total.setFont(QFont(FONT_FAMILY, 14, QFont.Weight.Bold))
-        self.lbl_total.setStyleSheet("color: #2D3748;")
+        self.lbl_total.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']};")
         summary_layout.addWidget(self.lbl_total)
         summary_layout.addStretch()
         layout.addWidget(summary_frame)
@@ -1528,12 +1527,12 @@ class DashboardPage(QWidget):
         # Page title
         title = QLabel("Dashboard Overview")
         title.setFont(QFont(FONT_FAMILY, 20, QFont.Weight.Bold))
-        title.setStyleSheet("color: black; background-color: transparent;")
+        title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background-color: transparent;")
         layout.addWidget(title)
 
         subtitle = QLabel("System Status")
         subtitle.setFont(QFont(FONT_FAMILY, 12))
-        subtitle.setStyleSheet("color: gray; margin-bottom: 10px; background-color: transparent;")
+        subtitle.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; margin-bottom: 10px; background-color: transparent;")
         layout.addWidget(subtitle)
         layout.addSpacing(30)
 
@@ -1567,7 +1566,7 @@ class DashboardPage(QWidget):
         # Recent transactions section
         lbl_activity = QLabel("Recent Transactions")
         lbl_activity.setFont(QFont(FONT_FAMILY, 16, QFont.Weight.Bold))
-        lbl_activity.setStyleSheet("color: black; background-color: transparent;")
+        lbl_activity.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background-color: transparent;")
         layout.addWidget(lbl_activity)
 
         # Scroll area for the table
@@ -1609,7 +1608,7 @@ class DashboardPage(QWidget):
         self.dash_table.setStyleSheet(f"""
             QTableWidget {{
                 background-color: white;
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 border: 1px solid #e5e7eb;
                 border-radius: 8px;
                 gridline-color: #f3f4f6;
@@ -1617,7 +1616,7 @@ class DashboardPage(QWidget):
             }}
             QHeaderView::section {{
                 background-color: {COMPLEMENTARY_COLORS['light']};
-                color: "141313";  
+                color: {COMPLEMENTARY_COLORS['dark']};  
                 font-weight: bold;
                 padding: 12px; 
                 border: none;
@@ -1630,7 +1629,7 @@ class DashboardPage(QWidget):
             }}
             QTableWidget::item:selected {{
                 background-color: {COMPLEMENTARY_COLORS['primary']};
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
             }}
         """)
 
@@ -1666,7 +1665,7 @@ class PosPage(QWidget):
         # Page title
         title_pos = QLabel("Point of Sale (POS)")
         title_pos.setFont(QFont(FONT_FAMILY, 20, QFont.Weight.Bold))
-        title_pos.setStyleSheet("color: black; background-color: transparent;")
+        title_pos.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background-color: transparent;")
         left_layout.addWidget(title_pos)
         left_layout.addSpacing(15)
 
@@ -1679,7 +1678,7 @@ class PosPage(QWidget):
             padding: 8px; 
             border-radius: 10px; 
             border: 1px solid #ccc; 
-            color: black; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             background-color: white;
             font-family: {FONT_FAMILY};
         """)
@@ -1703,7 +1702,7 @@ class PosPage(QWidget):
         # Item count label
         self.lbl_item_count = QLabel("Showing 0 items")
         self.lbl_item_count.setStyleSheet(f"""
-            color: #7F8C8D; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             margin-left: 5px; 
             font-style: italic;
@@ -1764,7 +1763,7 @@ class PosPage(QWidget):
         # Cart header
         self.lbl_cart = QLabel("Cart(0)")
         self.lbl_cart.setFont(QFont(FONT_FAMILY, 18, QFont.Weight.Bold))
-        self.lbl_cart.setStyleSheet("color: black; background-color: transparent;")
+        self.lbl_cart.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background-color: transparent;")
         right_layout.addWidget(self.lbl_cart)
         right_layout.addSpacing(10)
 
@@ -1784,14 +1783,14 @@ class PosPage(QWidget):
             QTableWidget {{ 
                 border: none; 
                 background-color: transparent; 
-                color: black; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-size: 13px; 
                 outline: 0;
                 font-family: {FONT_FAMILY};
             }}
             QHeaderView::section {{ 
                 background-color: transparent; 
-                color: gray; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-weight: bold; 
                 border: none;
             }}
@@ -1801,7 +1800,7 @@ class PosPage(QWidget):
             }}
             QTableWidget::item:selected {{ 
                 background-color: {COMPLEMENTARY_COLORS['primary']}; 
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
             }}
         """)
         right_layout.addWidget(self.cart_table)
@@ -1819,11 +1818,12 @@ class PosPage(QWidget):
                     border-radius: 20px; 
                     font-weight: bold; 
                     font-size: 18px; 
-                    color: black;
+                    color: {COMPLEMENTARY_COLORS['dark']};
                     font-family: {FONT_FAMILY};
                 }}
                 QPushButton:hover {{ 
                     background-color: #CBD5E0; 
+                    border: 2px solid {COMPLEMENTARY_COLORS['primary']};
                 }}
             """)
         qty_layout.addWidget(self.btn_minus)
@@ -1844,6 +1844,7 @@ class PosPage(QWidget):
             }}
             QPushButton:hover {{
                 background-color: #3E76C3;
+                border: 2px solid white;
             }}
         """)
         self.btn_history.clicked.connect(self.show_history_requested.emit)
@@ -1862,14 +1863,14 @@ class PosPage(QWidget):
         calc_layout.setSpacing(10)
         self.lbl_grand_total = QLabel("Total Sale: ₱ 0.00")
         self.lbl_grand_total.setFont(QFont(FONT_FAMILY, 22, QFont.Weight.Bold))
-        self.lbl_grand_total.setStyleSheet("color: black; margin-bottom: 10px;")
+        self.lbl_grand_total.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; margin-bottom: 10px;")
         calc_layout.addWidget(self.lbl_grand_total, 0, 0, 1, 2)
 
         # Helper to make calculation rows
         def add_calc_row(row_idx, label_text, value_widget=None):
             lbl = QLabel(label_text)
             lbl.setStyleSheet(f"""
-                color: #404040; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-weight: bold;
                 font-family: {FONT_FAMILY};
             """)
@@ -1880,7 +1881,7 @@ class PosPage(QWidget):
                 val = QLabel("₱ 0.00")
                 val.setAlignment(Qt.AlignmentFlag.AlignRight)
                 val.setStyleSheet(f"""
-                    color: black;
+                    color: {COMPLEMENTARY_COLORS['dark']};
                     font-family: {FONT_FAMILY};
                 """)
                 calc_layout.addWidget(val, row_idx, 1)
@@ -1894,7 +1895,7 @@ class PosPage(QWidget):
             padding: 5px; 
             border: 1px solid #ccc; 
             border-radius: 5px; 
-            color: black; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             background-color: white;
             font-family: {FONT_FAMILY};
         """)
@@ -1921,7 +1922,7 @@ class PosPage(QWidget):
         self.btn_checkout.setFixedHeight(50)
         self.btn_checkout.setStyleSheet(f"""
             background-color: {COMPLEMENTARY_COLORS['secondary']}; 
-            color: black; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-weight: bold; 
             border-radius: 10px; 
             font-size: 16px;
@@ -1944,14 +1945,13 @@ class PosPage(QWidget):
                    border-radius: 8px; 
                    padding: 10px 20px; 
                    font-weight: bold; 
-                   border: 2px solid {COMPLEMENTARY_COLORS['dark']};
+                   border: 2px solid {COMPLEMENTARY_COLORS['primary']};
                    font-family: {FONT_FAMILY};
                    font-size: 14px;
                    min-width: 100px;
                    min-height: 40px;
                }}
                QPushButton:hover {{ 
-                   background-color: {COMPLEMENTARY_COLORS['accent1']};
                    border: 2px solid white;
                }}
                QPushButton:pressed {{
@@ -2022,7 +2022,7 @@ class InventoryPage(QWidget):
         # Page header
         header = QLabel("Inventory Management")
         header.setFont(QFont(FONT_FAMILY, 24, QFont.Weight.Bold))
-        header.setStyleSheet("color: black; background-color: transparent;")
+        header.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background-color: transparent;")
         layout.addWidget(header)
         layout.addSpacing(10)
 
@@ -2053,13 +2053,13 @@ class InventoryPage(QWidget):
             QTableWidget {{ 
                 background-color: transparent; 
                 border: none; 
-                color: black; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 outline: 0;
                 font-family: {FONT_FAMILY};
             }} 
             QHeaderView::section {{ 
                 background-color: transparent; 
-                color: black; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-weight: bold; 
                 border-bottom: 2px solid #ccc;
             }}
@@ -2068,7 +2068,7 @@ class InventoryPage(QWidget):
             }}
             QTableWidget::item:selected {{ 
                 background-color: {COMPLEMENTARY_COLORS['primary']}; 
-                color: black;
+                color: {COMPLEMENTARY_COLORS['dark']};
             }}
         """)
         self.inv_table.verticalHeader().setVisible(False)
@@ -2097,7 +2097,7 @@ class InventoryPage(QWidget):
                     font-family: {FONT_FAMILY};
                 }}
                 QPushButton:hover {{ 
-                    background-color: {COMPLEMENTARY_COLORS['accent1'] if color != COMPLEMENTARY_COLORS['secondary'] else '#E6DC55'}; 
+                    border: 2px solid white;
                 }}
             """)
             btn.clicked.connect(slot)
@@ -2245,10 +2245,10 @@ class ReportsPage(QWidget):
         title_box = QVBoxLayout()
         lbl_title = QLabel("Reports & Analytics")
         lbl_title.setFont(QFont(FONT_FAMILY, 22, QFont.Weight.Bold))
-        lbl_title.setStyleSheet("color: #111827; border: none;")
+        lbl_title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none;")
 
         lbl_date = QLabel(f"As of {QDate.currentDate().toString('MMMM dd, yyyy')}")
-        lbl_date.setStyleSheet("color: #6B7280; font-size: 11px; border: none;")
+        lbl_date.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 11px; border: none;")
 
         title_box.addWidget(lbl_title)
         title_box.addWidget(lbl_date)
@@ -2262,19 +2262,19 @@ class ReportsPage(QWidget):
                 background-color: {COMPLEMENTARY_COLORS['primary']}; 
                 border: none; 
                 border-radius: 8px; 
-                color: black; 
+                color: white; 
                 font-weight: bold;
                 font-family: {FONT_FAMILY};
                 font-size: 13px;
             }}
             QPushButton:hover {{ 
                 background-color: {COMPLEMENTARY_COLORS['accent1']}; 
-                transform: translateY(-1px);
-                color: black;
+                border: 2px solid white;
+                color: white;
             }}
             QPushButton:pressed {{
                 background-color: {COMPLEMENTARY_COLORS['accent2']};
-                color: black;
+                color: white;
             }}
         """)
         self.btn_export.clicked.connect(self.show_export_dialog)
@@ -2320,11 +2320,11 @@ class ReportsPage(QWidget):
 
         goals_title = QLabel("Sales Goals Progress")
         goals_title.setFont(QFont(FONT_FAMILY, 16, QFont.Weight.Bold))
-        goals_title.setStyleSheet("color: #111827; border: none; margin-bottom: 5px;")
+        goals_title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none; margin-bottom: 5px;")
         goals_main_layout.addWidget(goals_title)
 
         goals_subtitle = QLabel("Track your daily, monthly, and yearly sales targets")
-        goals_subtitle.setStyleSheet("color: #6B7280; font-size: 12px; border: none; margin-bottom: 15px;")
+        goals_subtitle.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; font-size: 12px; border: none; margin-bottom: 15px;")
         goals_main_layout.addWidget(goals_subtitle)
 
         goals_grid = QGridLayout()
@@ -2368,7 +2368,7 @@ class ReportsPage(QWidget):
         # Status message about goals
         self.lbl_goal_status = QLabel("On track to hit daily target")
         self.lbl_goal_status.setStyleSheet(f"""
-            color: #6B7280; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 11px; 
             font-style: italic; 
             background: transparent; 
@@ -2401,7 +2401,7 @@ class ReportsPage(QWidget):
 
         chart_title = QLabel("Top Selling Products")
         chart_title.setFont(QFont(FONT_FAMILY, 11, QFont.Weight.Bold))
-        chart_title.setStyleSheet("color: #111827; border: none; margin-bottom: 10px;")
+        chart_title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none; margin-bottom: 10px;")
         chart_container_layout.addWidget(chart_title)
 
         self.bar_chart = SimpleBarChart()
@@ -2426,7 +2426,7 @@ class ReportsPage(QWidget):
 
         category_title = QLabel("Category Performance")
         category_title.setFont(QFont(FONT_FAMILY, 11, QFont.Weight.Bold))
-        category_title.setStyleSheet("color: #111827; border: none; margin-bottom: 10px;")
+        category_title.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none; margin-bottom: 10px;")
         category_container_layout.addWidget(category_title)
 
         self.category_layout = QVBoxLayout()
@@ -2455,14 +2455,14 @@ class ReportsPage(QWidget):
             QTableWidget::item {{ 
                 padding: 8px; 
                 border-bottom: 1px solid #F3F4F6; 
-                color: #374151;
+                color: {COMPLEMENTARY_COLORS['dark']};
             }}
             QHeaderView::section {{ 
                 background-color: #F9FAFB; 
                 padding: 6px; 
                 border: none; 
                 font-weight: bold; 
-                color: #6B7280; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-size: 11px; 
                 text-transform: uppercase;
             }}
@@ -2523,7 +2523,7 @@ class ReportsPage(QWidget):
                     font-family: {FONT_FAMILY};
                 }}
                 QLabel {{
-                    color: #172C49;
+                    color: {COMPLEMENTARY_COLORS['dark']};
                     font-size: 14px;
                     font-weight: bold;
                     padding: 12px;
@@ -2725,7 +2725,7 @@ class ReportsPage(QWidget):
 
         lbl_title = QLabel(text)
         lbl_title.setStyleSheet(f"""
-            color: #111827; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             font-weight: 600; 
             border: none; 
@@ -2741,7 +2741,7 @@ class ReportsPage(QWidget):
         # Target label
         lbl_target = QLabel(target_text)
         lbl_target.setFont(QFont(FONT_FAMILY, 11, QFont.Weight.Bold))
-        lbl_target.setStyleSheet("color: #111827; background: transparent; border: none;")
+        lbl_target.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; background: transparent; border: none;")
         layout.addWidget(lbl_target)
 
         # Value label (current amount)
@@ -2802,7 +2802,7 @@ class ReportsPage(QWidget):
 
         lbl_category = QLabel(category)
         lbl_category.setStyleSheet(f"""
-            color: #111827; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             font-weight: 600; 
             border: none; 
@@ -2825,7 +2825,7 @@ class ReportsPage(QWidget):
 
         lbl_pct = QLabel(percentage)
         lbl_pct.setStyleSheet(f"""
-            color: #6B7280; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 11px; 
             border: none; 
             background: transparent;
@@ -2853,7 +2853,7 @@ class ReportsPage(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         lbl = QLabel(title)
         lbl.setFont(QFont(FONT_FAMILY, 11, QFont.Weight.Bold))
-        lbl.setStyleSheet("color: #111827; border: none; margin-bottom: 10px;")
+        lbl.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none; margin-bottom: 10px;")
         layout.addWidget(lbl)
         return frame, layout
 
@@ -2888,7 +2888,7 @@ class ReportsPage(QWidget):
 
         lbl_title = QLabel(title)
         lbl_title.setStyleSheet(f"""
-            color: #141313; 
+            color: {COMPLEMENTARY_COLORS['dark']}; 
             font-size: 12px; 
             font-weight: 600; 
             border: none; 
@@ -2903,7 +2903,7 @@ class ReportsPage(QWidget):
 
         lbl_val = QLabel(value)
         lbl_val.setFont(QFont(FONT_FAMILY, 16, QFont.Weight.Bold))
-        lbl_val.setStyleSheet("color: #141313; border: none; background: transparent;")
+        lbl_val.setStyleSheet(f"color: {COMPLEMENTARY_COLORS['dark']}; border: none; background: transparent;")
         layout.addWidget(lbl_val)
 
         lbl_sub = QLabel(subtitle)
@@ -3113,7 +3113,7 @@ class ReportsPage(QWidget):
                 border: 2px solid {COMPLEMENTARY_COLORS['dark']};
                 border-radius: 7px;
                 text-align: center;
-                color: #141313;
+                color: {COMPLEMENTARY_COLORS['dark']};
                 font-weight: bold;
                 background-color: {COMPLEMENTARY_COLORS['light']};
                 font-family: {FONT_FAMILY};
@@ -3326,7 +3326,7 @@ class MainSystemView(QWidget):
             }} 
             QToolTip {{ 
                 background-color: #ffffff; 
-                color: #404040; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 border: 1px solid #cccccc; 
                 padding: 5px; 
                 border-radius: 3px; 
@@ -3338,7 +3338,7 @@ class MainSystemView(QWidget):
                 font-family: {FONT_FAMILY};
             }}
             QMessageBox QLabel {{ 
-                color: black; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 font-weight: bold;
                 font-family: {FONT_FAMILY};
             }}
@@ -3469,20 +3469,21 @@ class MainSystemView(QWidget):
         s_layout.addWidget(logo_container)
         s_layout.addSpacing(20)
 
-        # Sidebar button style
+        # Sidebar button style - Changed to border hover only
         btn_style = f"""
             QPushButton {{ 
                 background-color: #F9DB00;
                 border: none; 
                 border-bottom: 1px solid #6B8FE0;
                 font-family: {FONT_FAMILY};
+                color: {COMPLEMENTARY_COLORS['dark']};
             }} 
             QPushButton:hover {{ 
-                background-color: #36539C;
+                border: 2px solid {COMPLEMENTARY_COLORS['primary']};
             }} 
             QToolTip {{ 
                 background-color: white; 
-                color: #333; 
+                color: {COMPLEMENTARY_COLORS['dark']}; 
                 border: 1px solid #ccc; 
                 padding: 5px;
                 font-family: {FONT_FAMILY};
@@ -3530,7 +3531,7 @@ class MainSystemView(QWidget):
             elif "reports" in icon_path.lower():
                 btn.setText("📈")
 
-            btn.setStyleSheet(btn_style + f" font-size: 40px; color: white; font-family: {FONT_FAMILY};")
+            btn.setStyleSheet(btn_style + f" font-size: 40px; font-family: {FONT_FAMILY};")
             return btn
 
         # Create sidebar buttons
@@ -3551,74 +3552,25 @@ class MainSystemView(QWidget):
         spacer.setStyleSheet("background-color: transparent;")
         s_layout.addWidget(spacer)
 
-        # Logout button at bottom
-        self.btn_logout = QPushButton("")
-        self.btn_logout.setFixedSize(140, 120)
+        # Logout button at bottom - Changed to text button
+        self.btn_logout = QPushButton("Logout")
+        self.btn_logout.setFixedSize(140, 60)
         self.btn_logout.setStyleSheet(f"""
             QPushButton {{ 
                 background-color: #172C49;
+                color: white; 
                 border: none; 
                 font-family: {FONT_FAMILY};
+                font-weight: bold;
+                font-size: 14px;
             }} 
             QPushButton:hover {{ 
-                background-color: #F0F4FF;
+                border: 2px solid white;
             }} 
         """)
-        self.btn_logout.setToolTip("Logout - Return to Login Screen")
         self.btn_logout.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        # Try to load logout icon
-        logout_icon_paths = [
-            "icons/logout.png",
-            "View/icons/logout.png",
-            "../icons/logout.png",
-            "./icons/logout.png",
-            os.path.join(os.path.dirname(__file__), "icons", "logout.png"),
-            os.path.join(os.path.dirname(__file__), "..", "icons", "logout.png"),
-            os.path.join(os.getcwd(), "icons", "logout.png"),
-            os.path.join(os.getcwd(), "View", "icons", "logout.png"),
-        ]
-
-        icon_found = False
-        for path in logout_icon_paths:
-            if os.path.exists(path):
-                try:
-                    icon = QIcon(path)
-                    if not icon.isNull():
-                        self.btn_logout.setIcon(icon)
-                        self.btn_logout.setIconSize(QSize(50, 50))
-                        icon_found = True
-                        break
-                except Exception:
-                    pass
-
-        # Emoji fallback
-        if not icon_found:
-            self.btn_logout.setText("🚪")
-            self.btn_logout.setStyleSheet(
-                self.btn_logout.styleSheet() + f" font-size: 40px; color: white; font-family: {FONT_FAMILY};")
-
-        # Logout label below button
-        logout_layout = QVBoxLayout()
-        logout_layout.setContentsMargins(0, 0, 0, 0)
-        logout_layout.setSpacing(5)
-
-        logout_label = QLabel("Logout")
-        logout_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        logout_label.setStyleSheet(f"""
-            color: white; 
-            font-weight: bold; 
-            font-size: 12px; 
-            margin-top: 5px;
-            font-family: {FONT_FAMILY};
-        """)
-
-        logout_widget = QWidget()
-        logout_widget.setLayout(logout_layout)
-        logout_layout.addWidget(self.btn_logout)
-        logout_layout.addWidget(logout_label)
-
-        s_layout.addWidget(logout_widget)
+        s_layout.addWidget(self.btn_logout)
         main_layout.addWidget(sidebar)
 
         # Stacked widget for pages (like tabs but cooler)
